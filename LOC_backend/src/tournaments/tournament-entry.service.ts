@@ -7,6 +7,7 @@ import {
 import type { Tournament } from '@prisma/client';
 import { ModerationService } from '../moderation/moderation.service';
 import { PrismaService } from '../prisma/prisma.service';
+import { EntryRefreshService } from './anti-smurf/entry-refresh.service';
 import { EligibilityService } from './eligibility/eligibility.service';
 
 // What the eligibility rules read from each linked account.
@@ -21,6 +22,7 @@ export const LINKED_ACCOUNT = {
   soloLp: true,
   soloWins: true,
   soloLosses: true,
+  rankedInactivity: true,
 } as const;
 
 /** Open tournaments take anyone; invite-only ones, whoever brings the code. */
@@ -44,6 +46,7 @@ export class TournamentEntryService {
     private readonly prisma: PrismaService,
     private readonly moderation: ModerationService,
     private readonly eligibility: EligibilityService,
+    private readonly entryRefresh: EntryRefreshService,
   ) {}
 
   assertTakingEntries(tournament: Tournament) {
@@ -65,7 +68,10 @@ export class TournamentEntryService {
     }
   }
 
-  /** Not banned, their own account on the right server, and within the cap. */
+  /**
+   * Not banned, their own account on the right server, and within the cap.
+   * Refreshes the account from Riot first, so the checks see today's data.
+   */
   async assertCanEnter(
     tournament: Tournament,
     userId: string,
@@ -73,6 +79,20 @@ export class TournamentEntryService {
   ) {
     await this.moderation.assertCanJoinTournaments(userId);
 
+    const owned = await this.prisma.lolAccount.findFirst({
+      where: { id: accountId, userId },
+      select: { server: true },
+    });
+    if (!owned) {
+      throw new ForbiddenException('No tienes acceso a esta cuenta.');
+    }
+    if (owned.server.toUpperCase() !== tournament.server) {
+      throw new BadRequestException(
+        `El torneo se juega en ${tournament.server}: elige una cuenta de ese servidor.`,
+      );
+    }
+
+    await this.entryRefresh.refresh(accountId);
     const accounts = await this.prisma.lolAccount.findMany({
       where: { userId },
       select: LINKED_ACCOUNT,
@@ -81,22 +101,23 @@ export class TournamentEntryService {
     if (!account) {
       throw new ForbiddenException('No tienes acceso a esta cuenta.');
     }
-    if (account.server.toUpperCase() !== tournament.server) {
-      throw new BadRequestException(
-        `El torneo se juega en ${tournament.server}: elige una cuenta de ese servidor.`,
-      );
-    }
 
     const { verdict, reasons } = this.eligibility.evaluate({
       tournament,
       account,
       linkedAccounts: accounts,
     });
-    // 'review' still gets in: the creator decides when approving the team.
     if (verdict === 'fail') {
       throw new ForbiddenException(
         `No cumples los requisitos de este torneo. ${reasons.join('. ')}.`,
       );
     }
+
+    // Someone who came in through a tournament link never got asked what
+    // they signed up for: this answers it, keeping them off the backfill.
+    await this.prisma.user.updateMany({
+      where: { id: userId, accountPurpose: null },
+      data: { accountPurpose: 'tournament' },
+    });
   }
 }

@@ -1,5 +1,6 @@
 import type { ModerationService } from '../moderation/moderation.service';
 import type { PrismaService } from '../prisma/prisma.service';
+import type { EntryRefreshService } from './anti-smurf/entry-refresh.service';
 import { EligibilityService } from './eligibility/eligibility.service';
 import { RankCapRule } from './eligibility/rank-cap.rule';
 import { TeamsService } from './teams.service';
@@ -29,6 +30,7 @@ const account = (overrides: Record<string, unknown> = {}) => ({
   soloLp: 50,
   soloWins: 40,
   soloLosses: 35,
+  rankedInactivity: 'none',
   ...overrides,
 });
 
@@ -45,7 +47,17 @@ function setup() {
     },
     tournamentFreeAgent: { deleteMany: jest.fn().mockReturnValue('leave') },
     // The signed-in player's linked accounts.
-    lolAccount: { findMany: jest.fn().mockResolvedValue([account()]) },
+    lolAccount: {
+      findMany: jest.fn().mockResolvedValue([account()]),
+      // The ownership check, answered from the same list.
+      findFirst: jest.fn(async ({ where }: { where: { id: string } }) => {
+        const linked = (await prisma.lolAccount.findMany()) as {
+          id: string;
+        }[];
+        return linked.find((linkedAccount) => linkedAccount.id === where.id);
+      }),
+    },
+    user: { updateMany: jest.fn() },
     $transaction: jest.fn().mockResolvedValue([]),
   };
   const moderation = { assertCanJoinTournaments: jest.fn() };
@@ -54,6 +66,7 @@ function setup() {
     prisma as unknown as PrismaService,
     moderation as unknown as ModerationService,
     new EligibilityService([new RankCapRule()]),
+    { refresh: jest.fn() } as unknown as EntryRefreshService,
   );
   const service = new TeamsService(prisma as unknown as PrismaService, entry);
   return { prisma, moderation, service };

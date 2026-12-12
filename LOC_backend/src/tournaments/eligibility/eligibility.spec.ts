@@ -13,6 +13,7 @@ const account = (overrides: Partial<LinkedAccount> = {}): LinkedAccount => ({
   soloLp: 40,
   soloWins: 90,
   soloLosses: 85,
+  rankedInactivity: 'none',
   ...overrides,
 });
 

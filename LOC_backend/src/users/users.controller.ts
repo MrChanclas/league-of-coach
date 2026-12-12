@@ -6,8 +6,10 @@ import {
   Patch,
   Param,
   Delete,
+  Put,
   Req,
 } from '@nestjs/common';
+import { z } from 'zod';
 import type { CreateUserDto } from './dto/create-user.dto';
 import { CreateUserSchema } from './dto/create-user.dto';
 import type { ResolveMeDto } from './dto/resolve-me.dto';
@@ -16,13 +18,20 @@ import type { UpdateUserDto } from './dto/update-user.dto';
 import { UpdateUserSchema } from './dto/update-user.dto';
 import { ZodValidationPipe } from '../common/zod-validation.pipe';
 import { UsersService } from './users.service';
+import {
+  ACCOUNT_PURPOSES,
+  AccountPurposeService,
+} from './account-purpose.service';
 import { AuthzService } from '../auth/authz.service';
 import type { AuthenticatedRequest } from '../auth/clerk-auth.guard';
+
+const SetPurposeSchema = z.object({ purpose: z.enum(ACCOUNT_PURPOSES) });
 
 @Controller('users')
 export class UsersController {
   constructor(
     private readonly usersService: UsersService,
+    private readonly accountPurpose: AccountPurposeService,
     private readonly authz: AuthzService,
   ) {}
 
@@ -50,6 +59,23 @@ export class UsersController {
   @Post('me/discord/sync')
   syncDiscord(@Req() request: AuthenticatedRequest) {
     return this.usersService.syncDiscordIdentity(request.clerkUserId);
+  }
+
+  // The answer to "torneo o análisis", and later the switch to analysis.
+  @Put('me/purpose')
+  async setPurpose(
+    @Req() request: AuthenticatedRequest,
+    @Body(new ZodValidationPipe(SetPurposeSchema))
+    body: z.infer<typeof SetPurposeSchema>,
+  ) {
+    const userId = await this.authz.resolveUserId(request.clerkUserId);
+    return this.accountPurpose.setPurpose(userId, body.purpose);
+  }
+
+  @Get('me/analysis-lock')
+  async analysisLock(@Req() request: AuthenticatedRequest) {
+    const userId = await this.authz.resolveUserId(request.clerkUserId);
+    return { lock: await this.accountPurpose.analysisLock(userId) };
   }
 
   @Get()

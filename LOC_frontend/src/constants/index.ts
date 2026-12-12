@@ -366,7 +366,12 @@ export const TOURNAMENT_STATUS_LABELS = {
 
 export const VERDICT_LABELS = {
   ok: '✓ Cumple',
+  notice: '● Aviso leve',
   review: '● Revisar',
+  suspect: '▲ Posible smurf',
   fail: '✕ No cumple',
 } as const
+
+export const ANALYSIS_WAIT_NOTE =
+  'Tus primeras 20 partidas se analizan en minutos. La temporada completa puede tardar varias horas si hay mucha demanda.'
 

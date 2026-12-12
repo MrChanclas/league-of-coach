@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ForbiddenException,
   Injectable,
   Logger,
   NotFoundException,
@@ -41,6 +42,19 @@ export class MatchesService {
     private readonly puuidRefresh: PuuidRefreshService,
     private readonly ingest: MatchIngestService,
   ) {}
+
+  /** Tournament-only users skip match history: it's most of the Riot budget. */
+  async assertAnalysisEnabled(accountId: string) {
+    const account = await this.prisma.lolAccount.findUnique({
+      where: { id: accountId },
+      select: { user: { select: { accountPurpose: true } } },
+    });
+    if (account?.user.accountPurpose !== 'analysis') {
+      throw new ForbiddenException(
+        'Activa el análisis para sincronizar tus partidas.',
+      );
+    }
+  }
 
   /**
    * Brings this account's stored ranked history in line with Riot's, in two

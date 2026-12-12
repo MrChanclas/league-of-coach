@@ -516,3 +516,74 @@
 .auth-legal-note a {
   color: var(--hf-gold-strong);
 }
+
+/* "¿Para qué vienes?", right after registering, and the tournament-mode panel. */
+.purpose {
+  padding-top: 40px;
+  padding-bottom: 64px;
+}
+
+.purpose h1 {
+  margin: 8px 0 28px;
+  font: 700 clamp(28px, 3.6vw, 44px) / 1.1 var(--font-display);
+  color: var(--hf-heading);
+}
+
+.purpose-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.purpose-card {
+  flex: 1 1 320px;
+  max-width: 560px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 28px;
+  background: var(--hf-surface);
+  border: 1px solid rgba(216, 181, 106, 0.35);
+  border-radius: 18px;
+}
+
+.purpose-card h2 {
+  margin: 0;
+  font: 700 22px var(--font-display);
+  color: var(--hf-heading);
+}
+
+.purpose-card p {
+  margin: 0;
+  line-height: 1.55;
+  color: var(--hf-muted-1);
+}
+
+.purpose-card button {
+  margin-top: auto;
+  align-self: flex-start;
+}
+
+.purpose-note {
+  font-size: 13.5px;
+  color: var(--hf-gold-strong);
+}
+
+.purpose-footnote {
+  margin: 20px 0 0;
+  font-size: 14px;
+  color: var(--hf-muted-1);
+}
+
+.analysis-off {
+  max-width: 640px;
+}
+
+.analysis-off p {
+  line-height: 1.55;
+}
+
+.analysis-off-lock {
+  color: var(--hf-text-soft);
+  font-weight: 600;
+}

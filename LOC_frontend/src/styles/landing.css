@@ -59,6 +59,13 @@
   text-decoration: none;
 }
 
+button.landing-link {
+  background: none;
+  border: 0;
+  font: inherit;
+  cursor: pointer;
+}
+
 .landing-link:hover {
   color: var(--hf-gold-light);
 }

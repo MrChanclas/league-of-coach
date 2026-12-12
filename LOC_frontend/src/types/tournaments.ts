@@ -1,7 +1,8 @@
 export type TournamentServer = 'LAS' | 'LAN'
 export type TournamentStatus = 'open' | 'in_progress' | 'finished'
 export type TeamStatus = 'pending' | 'approved' | 'rejected'
-export type EligibilityVerdict = 'ok' | 'review' | 'fail'
+// Only 'fail' keeps a player out; the rest are notices for the creator.
+export type EligibilityVerdict = 'ok' | 'notice' | 'review' | 'suspect' | 'fail'
 // 'open': listed, anyone eligible signs up. 'invite': only with the private link.
 export type EntryMode = 'open' | 'invite'
 

@@ -185,7 +185,7 @@ function App() {
 
       const baseMessage = payload.message ?? 'Cuenta detectada y vinculada correctamente.'
       setStatus(
-        payload.created
+        payload.created && internalUser.accountPurpose === 'analysis'
           ? `${baseMessage} Sincroniza sus partidas para que el análisis sea preciso.`
           : baseMessage,
       )
@@ -320,6 +320,7 @@ function App() {
       onSavePool={handleSavePool}
       onAddPoolOutsider={handleAddPoolOutsider}
       onboardingCompletedAt={internalUser?.onboardingCompletedAt}
+      accountPurpose={internalUser?.accountPurpose}
       onCompleteOnboarding={handleCompleteOnboarding}
       onTimeRangeChange={setTimeRange}
       onTabChange={handleTabChange}

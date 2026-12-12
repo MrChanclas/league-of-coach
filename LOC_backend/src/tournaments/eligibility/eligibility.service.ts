@@ -8,8 +8,10 @@ import {
 
 const SEVERITY: Record<EligibilityVerdict, number> = {
   ok: 0,
-  review: 1,
-  fail: 2,
+  notice: 1,
+  review: 2,
+  suspect: 3,
+  fail: 4,
 };
 
 export function worstVerdict(verdicts: EligibilityVerdict[]) {

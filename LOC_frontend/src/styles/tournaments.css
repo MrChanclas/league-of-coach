@@ -381,8 +381,16 @@
   color: var(--hf-win-green);
 }
 
+.verdict--notice {
+  color: var(--hf-muted-1);
+}
+
 .verdict--review {
   color: var(--hf-gold-strong);
+}
+
+.verdict--suspect {
+  color: #f5b06a;
 }
 
 .verdict--fail {

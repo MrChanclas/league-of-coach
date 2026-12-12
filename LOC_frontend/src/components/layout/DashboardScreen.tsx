@@ -9,7 +9,9 @@ import { StrikeAlert } from './StrikeAlert'
 import { TwitchLiveBanner } from './TwitchLiveBanner'
 import { GoalFormModal } from '../goals/GoalFormModal'
 import { FirstStepsChecklist } from '../onboarding/FirstStepsChecklist'
+import { AnalysisOffPanel } from '../onboarding/AnalysisOffPanel'
 import { OnboardingTour } from '../onboarding/OnboardingTour'
+import { PurposeChooser } from '../onboarding/PurposeChooser'
 import { LegalFooter } from '../shared/LegalFooter'
 
 import type {
@@ -66,6 +68,7 @@ export function DashboardScreen({
   onSavePool,
   onAddPoolOutsider,
   onboardingCompletedAt,
+  accountPurpose,
   onCompleteOnboarding,
   onTimeRangeChange,
   onTabChange,
@@ -88,7 +91,14 @@ export function DashboardScreen({
   // Solo se evalúa una vez que poolView resolvió, para no mostrar un flash de
   // "bloqueado" mientras carga a una cuenta que sí tiene pool armado.
   const hasPool = poolView !== undefined && Boolean(poolView.pool)
-  const lockedTabs: TabKey[] = poolView !== undefined && !hasPool ? ['aprendizaje', 'objetivos'] : []
+  // Tournament users have no match history: every analysis tab is off.
+  const tournamentMode = accountPurpose === 'tournament'
+  const lockedTabs: TabKey[] = tournamentMode
+    ? ['aprendizaje', 'pool-champ', 'objetivos']
+    : poolView !== undefined && !hasPool
+      ? ['aprendizaje', 'objetivos']
+      : []
+  const panelTab = tournamentMode && activeTab !== 'torneos' ? null : activeTab
 
   const handleOpenLesson = (index: number) => {
     setSelectedLessonIndex(index)
@@ -108,7 +118,8 @@ export function DashboardScreen({
   const [lastSeenOnboardingFlag, setLastSeenOnboardingFlag] = useState(onboardingCompletedAt)
   if (onboardingCompletedAt !== lastSeenOnboardingFlag) {
     setLastSeenOnboardingFlag(onboardingCompletedAt)
-    if (onboardingCompletedAt === null) setIsOnboardingOpen(true)
+    // The tour shows the analysis, which tournament users don't have.
+    if (onboardingCompletedAt === null && !tournamentMode) setIsOnboardingOpen(true)
   }
 
   const handleCloseOnboarding = () => {
@@ -149,6 +160,10 @@ export function DashboardScreen({
     return <LandingPage />
   }
 
+  if (accountPurpose === null) {
+    return <PurposeChooser onLogout={onLogout} />
+  }
+
   return (
     <div className="forge-shell">
       <DashboardSidebar
@@ -168,6 +183,7 @@ export function DashboardScreen({
 
       <main className="forge-main">
         <DashboardHeader
+          canSync={!tournamentMode}
           userAccounts={userAccounts}
           currentAccountId={currentAccountId}
           activeAccount={activeAccount}
@@ -191,7 +207,8 @@ export function DashboardScreen({
         {isLoadingDashboard && <p className="dashboard-status">Cargando dashboard…</p>}
 
         <Suspense fallback={<p className="dashboard-status">Cargando…</p>}>
-        {activeTab === 'inicio' && (
+        {panelTab === null && <AnalysisOffPanel onGoToTournaments={() => onTabChange('torneos')} />}
+        {panelTab === 'inicio' && (
           <AccountTabPanel
             onOpenAccountModal={handleOpenAccountModal}
             activeAccount={activeAccount}
@@ -219,7 +236,7 @@ export function DashboardScreen({
           />
         )}
 
-        {activeTab === 'aprendizaje' && (
+        {panelTab === 'aprendizaje' && (
           <LearningTabPanel
             activeAccount={activeAccount}
             lessons={lessons}
@@ -238,7 +255,7 @@ export function DashboardScreen({
           />
         )}
 
-        {activeTab === 'pool-champ' && (
+        {panelTab === 'pool-champ' && (
           <PoolChampTabPanel
             activeAccount={activeAccount}
             poolView={poolView}
@@ -255,9 +272,9 @@ export function DashboardScreen({
           />
         )}
 
-        {activeTab === 'torneos' && <TournamentsTabPanel userAccounts={userAccounts} />}
+        {panelTab === 'torneos' && <TournamentsTabPanel userAccounts={userAccounts} />}
 
-        {activeTab === 'objetivos' && (
+        {panelTab === 'objetivos' && (
           <GoalsTabPanel
             goalsByAccount={goalsByAccount}
             behaviorFlagsCount={behaviorFlags.length}
@@ -293,7 +310,7 @@ export function DashboardScreen({
         onSubmit={onCreateGoal}
       />
 
-      <FirstStepsChecklist completed={checklistCompleted} />
+      {!tournamentMode && <FirstStepsChecklist completed={checklistCompleted} />}
 
       {isOnboardingOpen && (
         <OnboardingTour

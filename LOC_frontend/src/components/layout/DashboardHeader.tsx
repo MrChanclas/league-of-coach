@@ -4,6 +4,7 @@ import { LocMark } from '../shared/LocMark'
 import type { DashboardHeaderProps } from '../../types/components'
 
 export function DashboardHeader({
+  canSync,
   userAccounts,
   currentAccountId,
   activeAccount,
@@ -59,7 +60,7 @@ export function DashboardHeader({
           >
             <div className="avatar-tile avatar-tile--xs">{activeAccount.summoner.slice(0, 2).toUpperCase()}</div>
             <div className="header-account-btn-info">
-              <span className="header-account-btn-label">CUENTA EN ANÁLISIS</span>
+              <span className="header-account-btn-label">{canSync ? 'CUENTA EN ANÁLISIS' : 'CUENTA'}</span>
               <span className="header-account-btn-name">{activeAccount.summoner}</span>
             </div>
             <span className="header-account-caret">▾</span>
@@ -126,46 +127,50 @@ export function DashboardHeader({
 
       <div className="header-spacer" />
 
-      <div className="header-sync-status">
-        <span className={hasSyncedThisSession ? 'header-sync-dot' : 'header-sync-dot header-sync-dot--pending'} />
-        {lastSyncedLabel}
-      </div>
+      {canSync && (
+        <>
+          <div className="header-sync-status">
+            <span className={hasSyncedThisSession ? 'header-sync-dot' : 'header-sync-dot header-sync-dot--pending'} />
+            {lastSyncedLabel}
+          </div>
 
-      <button
-        type="button"
-        data-tour="sincronizar"
-        className="header-sync-btn"
-        onClick={onSyncMatches}
-        disabled={isSyncing || !activeAccount}
-      >
-        {isSyncing ? 'Sincronizando…' : 'Sincronizar ahora'}
-      </button>
+          <button
+            type="button"
+            data-tour="sincronizar"
+            className="header-sync-btn"
+            onClick={onSyncMatches}
+            disabled={isSyncing || !activeAccount}
+          >
+            {isSyncing ? 'Sincronizando…' : 'Sincronizar ahora'}
+          </button>
 
-      <button
-        type="button"
-        data-tour="sincronizar"
-        className={hasSyncedThisSession ? 'header-sync-btn-compact synced' : 'header-sync-btn-compact'}
-        onClick={() => setIsSyncSheetOpen(true)}
-        aria-label="Estado de sincronización"
-      >
-        <span className="header-sync-dot" />
-      </button>
+          <button
+            type="button"
+            data-tour="sincronizar"
+            className={hasSyncedThisSession ? 'header-sync-btn-compact synced' : 'header-sync-btn-compact'}
+            onClick={() => setIsSyncSheetOpen(true)}
+            aria-label="Estado de sincronización"
+          >
+            <span className="header-sync-dot" />
+          </button>
 
-      <BottomSheet isOpen={isSyncSheetOpen} onClose={() => setIsSyncSheetOpen(false)} ariaLabel="Sincronización de partidas">
-        <div className="sheet-label">SINCRONÍA</div>
-        <p className="sheet-body-text">{lastSyncedLabel}</p>
-        <button
-          type="button"
-          className="primary-btn sheet-primary-btn"
-          disabled={isSyncing || !activeAccount}
-          onClick={() => {
-            setIsSyncSheetOpen(false)
-            onSyncMatches()
-          }}
-        >
-          {isSyncing ? 'Sincronizando…' : 'Sincronizar ahora'}
-        </button>
-      </BottomSheet>
+          <BottomSheet isOpen={isSyncSheetOpen} onClose={() => setIsSyncSheetOpen(false)} ariaLabel="Sincronización de partidas">
+            <div className="sheet-label">SINCRONÍA</div>
+            <p className="sheet-body-text">{lastSyncedLabel}</p>
+            <button
+              type="button"
+              className="primary-btn sheet-primary-btn"
+              disabled={isSyncing || !activeAccount}
+              onClick={() => {
+                setIsSyncSheetOpen(false)
+                onSyncMatches()
+              }}
+            >
+              {isSyncing ? 'Sincronizando…' : 'Sincronizar ahora'}
+            </button>
+          </BottomSheet>
+        </>
+      )}
 
       {/* En mobile el sidebar (y su menú de perfil) está oculto: este botón es
           la única vía para salir o repetir el recorrido. Siempre visible, haya

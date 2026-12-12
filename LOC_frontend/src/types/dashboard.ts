@@ -1,11 +1,17 @@
 export type TabKey = 'inicio' | 'aprendizaje' | 'pool-champ' | 'objetivos' | 'torneos'
 
+// What the user signed up for; null until they answer right after registering.
+export type AccountPurpose = 'tournament' | 'analysis'
+
+export type AnalysisLock = { tournament: string; until: string }
+
 export type AuthUser = {
   id: string
   name: string
   email: string
   role: string
   onboardingCompletedAt: string | null
+  accountPurpose: AccountPurpose | null
 }
 
 export type AccountCard = {

@@ -24,6 +24,11 @@ model User {
   discordUsername       String?
   // Set by the admin panel: only approved creators can open tournaments.
   creatorApprovedAt     DateTime?
+  // What the user signed up for, asked right after registering: 'analysis'
+  // (season backfill, rank polling) or 'tournament' (Riot is only asked at
+  // tournament entry, to spare the API key). Null until they answer; set to
+  // 'tournament' on their first entry if they came in through a tournament.
+  accountPurpose        String?
   accounts              LolAccount[]
   tournaments           Tournament[]
   captainOf             TournamentTeam[]
@@ -79,6 +84,12 @@ model LolAccount {
   // instead (see recoverSeasonGames in matches.service.ts). Holds the season
   // start once that search has finished for the season.
   seasonRecoveryDoneFor    DateTime?
+  // Refreshed from Riot when the account enters a tournament (see
+  // EntryRefreshService), for the anti-smurf checks. `rankedInactivity`:
+  // 'current' (no Solo/Duo in the last 3 months), 'returned' (plays again
+  // after 3+ months without) or 'none'; null until first checked.
+  rankedInactivity         String?
+  entryCheckedAt           DateTime?
   learnings                ChampionLearning[]
   goals                    Goal[]
   matchParticipants        MatchParticipant[]

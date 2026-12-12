@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import type { AuthFlow } from './auth'
 import type {
+  AccountPurpose,
   AccountCard,
   AccountForm,
   AccountStatsSummary,
@@ -62,6 +63,8 @@ export type OnboardingTourProps = {
 }
 
 export type DashboardHeaderProps = {
+  // False in tournament mode, where match history isn't synced.
+  canSync: boolean
   userAccounts: AccountCard[]
   currentAccountId: string
   activeAccount?: AccountCard
@@ -153,6 +156,8 @@ export type DashboardScreenProps = {
   onAddPoolOutsider: (championKey: string, role: PoolSlotKey) => void
   // undefined while lookup is pending, null before onboarding, string after completion.
   onboardingCompletedAt: string | null | undefined
+  // undefined while lookup is pending, null until the user answers.
+  accountPurpose: AccountPurpose | null | undefined
   onCompleteOnboarding: () => void
   onTimeRangeChange: (range: TimeRange) => void
   onTabChange: (tab: TabKey) => void

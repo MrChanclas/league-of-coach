@@ -136,6 +136,22 @@ export class RankSnapshotsService {
    */
   async pollAllAccounts() {
     const accounts = await this.prisma.lolAccount.findMany({
+      // Tournament-only accounts just while a tournament they're in is
+      // taking entries or being played: the rank cap is checked on them.
+      where: {
+        OR: [
+          { user: { accountPurpose: 'analysis' } },
+          {
+            tournamentEntries: {
+              some: {
+                team: { status: { not: 'rejected' } },
+                tournament: { status: { in: ['open', 'in_progress'] } },
+              },
+            },
+          },
+          { freeAgentEntries: { some: { tournament: { status: 'open' } } } },
+        ],
+      },
       select: {
         id: true,
         server: true,

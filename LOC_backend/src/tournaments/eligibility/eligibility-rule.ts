@@ -3,13 +3,14 @@
  * Riot shows publicly for the accounts the player linked themselves; they
  * never guess at hidden MMR or at accounts the player didn't link.
  *
- * To add a criterion (the smurf checks, for one), write a class that
- * implements EligibilityRule and add it to ELIGIBILITY_RULES in
- * tournaments.module.ts: nothing else changes.
+ * To add a criterion, write a class that implements EligibilityRule and add
+ * it to ELIGIBILITY_RULES in tournaments.module.ts: nothing else changes.
  */
 
-// 'review' leaves the call to the creator; 'fail' means the player is out.
-export type EligibilityVerdict = 'ok' | 'review' | 'fail';
+// From mildest to worst. Only 'fail' keeps a player out; the rest are
+// notices for the creator, who decides when approving the team.
+export type EligibilityVerdict =
+  'ok' | 'notice' | 'review' | 'suspect' | 'fail';
 
 export type EligibilityFinding = {
   verdict: Exclude<EligibilityVerdict, 'ok'>;
@@ -27,6 +28,7 @@ export type LinkedAccount = {
   soloLp: number;
   soloWins: number;
   soloLosses: number;
+  rankedInactivity: string | null;
 };
 
 export type EligibilityContext = {

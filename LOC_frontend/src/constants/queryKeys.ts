@@ -32,4 +32,6 @@ export const queryKeys = {
   tournament: (slug: string, accessCode = '') => ['tournaments', 'slug', slug, accessCode] as const,
   tournamentReview: (id: string) => ['tournaments', 'review', id] as const,
   tournamentInvite: (code: string) => ['tournaments', 'invite', code] as const,
+  // Under 'tournaments': leaving a team or tournament can lift it.
+  analysisLock: () => ['tournaments', 'analysis-lock'] as const,
 }

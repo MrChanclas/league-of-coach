@@ -26,7 +26,7 @@ import { formatRank } from '../../lib/hexforge'
 import { accessUrl, formatRankCap, formatSeries, tournamentUrl } from '../../lib/tournaments'
 import type { ReviewDecision, ReviewFreeAgent, ReviewPlayer, ReviewTeam } from '../../types/tournaments'
 
-const VERDICT_ORDER = { fail: 0, review: 1, ok: 2 } as const
+const VERDICT_ORDER = { fail: 0, suspect: 1, review: 2, notice: 3, ok: 4 } as const
 
 /** Rank, level, games, winrate and the eligibility check: one player's row in the review tables. */
 function PlayerCheckCells({ player, children }: { player: ReviewPlayer | ReviewFreeAgent; children?: React.ReactNode }) {
@@ -291,7 +291,7 @@ function TeamReview({ team, isOpen }: { team: ReviewTeam; isOpen: boolean }) {
               disabled={reviewTeam.isPending || team.players.length < TEAM_MIN_PLAYERS || team.status === 'approved'}
               onClick={() => decide('approve')}
             >
-              {team.verdict === 'ok' ? 'Aprobar equipo' : 'Aprobar de todas formas'}
+              {team.verdict === 'ok' || team.verdict === 'notice' ? 'Aprobar equipo' : 'Aprobar de todas formas'}
             </button>
             <button type="button" className="secondary-btn" disabled={reviewTeam.isPending} onClick={() => decide('changes')}>
               Pedir cambios

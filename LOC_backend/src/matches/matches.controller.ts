@@ -31,6 +31,7 @@ export class MatchesController {
     body: z.infer<typeof SyncMatchesSchema>,
   ) {
     await this.authz.assertAccountOwnership(accountId, request.clerkUserId);
+    await this.matchesService.assertAnalysisEnabled(accountId);
     return this.matchesService.syncAccount(accountId, body.count);
   }
 
