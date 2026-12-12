@@ -181,7 +181,9 @@ export class MatchesService {
       totalFetched += matchIds.length;
       skipped += matchIds.length - newIds.length;
 
-      const stored = await this.ingest.storeNewMatches(account, puuid, newIds);
+      const stored = await this.ingest.storeNewMatches(account, puuid, newIds, {
+        withTimeline: true,
+      });
       synced += stored.synced;
 
       // Only a page that stored cleanly may move the cursor: advancing past
@@ -230,12 +232,17 @@ export class MatchesService {
       doneFor = null;
     }
 
+    // A brand-new account's first call stops at its newest games, so its
+    // summary shows up within seconds instead of after a full backfill round;
+    // the season fills in from the next call on (the client keeps calling
+    // while `done` is false, and so does the scheduled backfill).
     const backfill = await this.backfillSeason(
       account,
       puuid,
       seasonStart,
       cursor,
       doneFor,
+      storedCount === 0 ? 0 : MAX_BACKFILL_MATCHES_PER_SYNC,
     );
     synced += backfill.synced;
     skipped += backfill.skipped;
@@ -291,6 +298,7 @@ export class MatchesService {
     seasonStart: Date,
     cursor: Date | null,
     doneFor: Date | null,
+    matchBudget: number,
   ) {
     const totals = { synced: 0, skipped: 0, relinked: 0, totalFetched: 0 };
     let done = doneFor !== null && doneFor.getTime() === seasonStart.getTime();
@@ -309,7 +317,7 @@ export class MatchesService {
         // most this many new matches instead of overshooting by a page and
         // stretching the request past a proxy's timeout. Pages that turn out
         // to be already stored cost no match fetches and no budget.
-        if (totals.synced + PAGE_SIZE > MAX_BACKFILL_MATCHES_PER_SYNC) break;
+        if (totals.synced + PAGE_SIZE > matchBudget) break;
 
         const matchIds = await this.riotApi.getMatchIdsByPuuid(
           account.server,
@@ -344,6 +352,7 @@ export class MatchesService {
           account,
           puuid,
           resolved.newIds,
+          { withTimeline: false },
         );
         totals.synced += stored.synced;
 

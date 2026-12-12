@@ -442,6 +442,7 @@ export class SeasonRecoveryService {
               account.server,
               puuid,
               matchDto,
+              { withTimeline: false },
             );
           } catch (error) {
             stalled = true;

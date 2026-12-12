@@ -64,11 +64,14 @@ jobs:
             --quiet
           gcloud run jobs execute loc-migrate --region="${REGION}" --wait
 
-      # --max-instances caps total database connections: each instance opens
-      # a pool of up to DATABASE_POOL_MAX (8, see PrismaService) against
-      # Supabase's transaction pooler, which takes up to 200 clients on the
-      # free plan. 10 x 8 = 80 leaves plenty of headroom. Raise both numbers
-      # only together, and check the pooler's limit for the plan in use.
+      # --max-instances=1 keeps every Riot API call in one process, which is
+      # what makes RiotApiService's in-memory throttle respect the key's
+      # limit (100 requests per 2 minutes) instead of each instance spending
+      # it on its own. One instance takes 80 concurrent requests, far above
+      # current traffic. Raising it needs a shared throttle first (see the
+      # shortcut note in riot-api.service.ts). It also bounds database
+      # connections: one pool of DATABASE_POOL_MAX (8, see PrismaService)
+      # against Supabase's transaction pooler (200 clients on the free plan).
       # DATABASE_SSL_CA is Supabase's root certificate: PrismaService verifies
       # the database against it.
       - name: Deploy backend to Cloud Run
@@ -77,7 +80,7 @@ jobs:
             --image="${BACKEND_IMAGE}" \
             --region="${REGION}" \
             --platform=managed \
-            --max-instances=10 \
+            --max-instances=1 \
             --service-account="${{ vars.RUNTIME_SA_EMAIL }}" \
             --clear-cloudsql-instances \
             --set-secrets="DATABASE_URL=loc-database-pooler-url:latest,DATABASE_SSL_CA=loc-database-ca:latest,CLERK_SECRET_KEY=loc-clerk-secret-key:latest,RIOT_API_KEY=loc-riot-api-key:latest,INTERNAL_POLL_SECRET=loc-internal-poll-secret:latest,DISCORD_SESSION_WEBHOOK_URL=loc-discord-session-webhook:latest,DISCORD_ISSUES_WEBHOOK_URL=loc-discord-issues-webhook:latest,DISCORD_DEPLOYS_WEBHOOK_URL=loc-discord-deploys-webhook:latest,DISCORD_FEEDBACK_WEBHOOK_URL=loc-discord-feedback-webhook:latest,TWITCH_CLIENT_ID=loc-twitch-client-id:latest,TWITCH_CLIENT_SECRET=loc-twitch-client-secret:latest,ADMIN_USERNAME=loc-admin-username:latest,ADMIN_PASSWORD_HASH=loc-admin-password-hash:latest,ADMIN_SESSION_SECRET=loc-admin-session-secret:latest" \

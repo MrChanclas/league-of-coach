@@ -1,4 +1,6 @@
+import { AsyncLocalStorage } from 'node:async_hooks';
 import { BadRequestException, Injectable } from '@nestjs/common';
+import { sleep } from '../common/sleep';
 import { DiscordService } from '../discord/discord.service';
 
 export type RiotAccountDto = {
@@ -196,10 +198,53 @@ const RATE_LIMIT_RETRIES = 3;
 const DEFAULT_RATE_LIMIT_WAIT_MS = 125_000;
 const MAX_REQUESTS_PER_SECOND = 18;
 const MAX_REQUESTS_PER_TWO_MINUTES = 95;
+// Background work (the scheduled season backfill) stops short of the full
+// budget, so a user's own sync - above all a new account's first one - always
+// finds room right away instead of queueing behind somebody else's season.
+export const BACKGROUND_MAX_REQUESTS_PER_TWO_MINUTES = 60;
+const TWO_MINUTES_MS = 120_000;
 
+/**
+ * How long one more request has to wait so that, counting it, neither the
+ * last second nor the last two minutes go over their caps. `timestamps` are
+ * this process's earlier requests, oldest first.
+ */
+export function rateLimitWaitMs(
+  timestamps: number[],
+  now: number,
+  twoMinuteCap: number,
+): number {
+  const waitFor = (windowMs: number, cap: number) => {
+    const inWindow = timestamps.filter((t) => now - t < windowMs);
+    if (inWindow.length < cap) return 0;
+    // The request that has to age out of the window before one more fits.
+    return windowMs - (now - inWindow[inWindow.length - cap]);
+  };
+  return Math.max(
+    waitFor(1_000, MAX_REQUESTS_PER_SECOND),
+    waitFor(TWO_MINUTES_MS, twoMinuteCap),
+  );
+}
+
+const backgroundLane = new AsyncLocalStorage<true>();
+
+/**
+ * shortcut: the throttle counts this process's requests only, which covers
+ * the key's whole budget because the backend runs as a single Cloud Run
+ * instance (--max-instances=1 in deploy.yml). Move the count to a store all
+ * instances share (Postgres or Redis) before letting it scale out.
+ */
 @Injectable()
 export class RiotApiService {
   private requestTimestamps: number[] = [];
+
+  /**
+   * Runs `work` with the background budget: every Riot call made inside it,
+   * however deep, is capped at BACKGROUND_MAX_REQUESTS_PER_TWO_MINUTES.
+   */
+  runInBackground<T>(work: () => Promise<T>): Promise<T> {
+    return backgroundLane.run(true, work);
+  }
 
   constructor(private readonly discord: DiscordService) {}
 
@@ -243,31 +288,22 @@ export class RiotApiService {
   }
 
   private async throttle(): Promise<void> {
-    const now = Date.now();
-    this.requestTimestamps = this.requestTimestamps.filter(
-      (timestamp) => now - timestamp < 120_000,
-    );
+    const twoMinuteCap = backgroundLane.getStore()
+      ? BACKGROUND_MAX_REQUESTS_PER_TWO_MINUTES
+      : MAX_REQUESTS_PER_TWO_MINUTES;
 
-    const withinLastSecond = this.requestTimestamps.filter(
-      (timestamp) => now - timestamp < 1_000,
-    ).length;
-    const withinLastTwoMinutes = this.requestTimestamps.length;
-
-    let waitMs = 0;
-    if (withinLastSecond >= MAX_REQUESTS_PER_SECOND) {
-      waitMs = Math.max(waitMs, 1_000);
+    for (;;) {
+      const now = Date.now();
+      this.requestTimestamps = this.requestTimestamps.filter(
+        (timestamp) => now - timestamp < TWO_MINUTES_MS,
+      );
+      const waitMs = rateLimitWaitMs(this.requestTimestamps, now, twoMinuteCap);
+      if (waitMs <= 0) {
+        this.requestTimestamps.push(now);
+        return;
+      }
+      await sleep(waitMs);
     }
-    if (withinLastTwoMinutes >= MAX_REQUESTS_PER_TWO_MINUTES) {
-      const oldest = this.requestTimestamps[0];
-      waitMs = Math.max(waitMs, 120_000 - (now - oldest));
-    }
-
-    if (waitMs > 0) {
-      await new Promise((resolve) => setTimeout(resolve, waitMs));
-      return this.throttle();
-    }
-
-    this.requestTimestamps.push(now);
   }
 
   private async request<T>(url: string, rateLimitAttempt = 1): Promise<T> {
@@ -282,9 +318,10 @@ export class RiotApiService {
     if (!response.ok) {
       // Our own throttle only knows about requests this process made, so a
       // 429 still happens whenever something else is spending the same key's
-      // budget (another instance, a one-off script, a parallel sync). Riot
-      // tells us exactly how long to wait in Retry-After, so waiting it out
-      // is always better than failing the call and leaving a match unsynced.
+      // budget (a one-off script, or the old revision still finishing its
+      // requests during a deploy). Riot tells us exactly how long to wait in
+      // Retry-After, so waiting it out is always better than failing the
+      // call and leaving a match unsynced.
       if (response.status === 429 && rateLimitAttempt <= RATE_LIMIT_RETRIES) {
         const retryAfterSeconds = Number(response.headers.get('retry-after'));
         const waitMs = Number.isFinite(retryAfterSeconds)

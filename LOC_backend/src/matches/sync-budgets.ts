@@ -25,10 +25,10 @@ export const MAX_TOPUP_PAGES = 5;
 // already has some history.
 export const DEFAULT_TARGET_MATCH_COUNT = 20;
 
-// Budget for the season backfill in a single sync call. Riot's development
-// key allows ~95 requests per 2 minutes and each new match costs one match
-// fetch (plus, sometimes, a timeline fetch), so a full season can't possibly
-// be fetched in one request — it's split across successive calls, with the
+// Budget for the season backfill in a single sync call. Riot's key allows
+// ~95 requests per 2 minutes and each new match costs one match fetch (no
+// timeline: only the top-up's recent games get one), so a full season can't
+// possibly be fetched in one request — it's split across successive calls, with the
 // client re-calling until `seasonBackfill.done` comes back true.
 export const MAX_BACKFILL_MATCHES_PER_SYNC = 20;
 
