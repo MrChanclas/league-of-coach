@@ -100,6 +100,7 @@ jobs:
             --build-arg VITE_CLERK_PUBLISHABLE_KEY="${{ vars.VITE_CLERK_PUBLISHABLE_KEY }}" \
             --build-arg VITE_SENTRY_DSN="${{ vars.VITE_SENTRY_DSN }}" \
             --build-arg VITE_RELEASE="${{ github.sha }}" \
+            --build-arg VITE_CF_ANALYTICS_TOKEN="${{ vars.VITE_CF_ANALYTICS_TOKEN }}" \
             -t "${FRONTEND_IMAGE}" .
           docker push "${FRONTEND_IMAGE}"
 
