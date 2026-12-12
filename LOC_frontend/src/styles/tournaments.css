@@ -666,3 +666,56 @@ button.bracket-team:hover:not(:disabled) {
   height: 20px;
   accent-color: var(--hf-gold);
 }
+
+/* Phones: each review row becomes a card, so the check (the column that
+   matters) isn't scrolled off to the right. */
+@media (max-width: 640px) {
+  .tournament-table--review {
+    min-width: 0;
+  }
+
+  .tournament-table--review thead {
+    display: none;
+  }
+
+  .tournament-table--review tbody tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 8px 18px;
+    padding: 14px;
+    border-bottom: 1px solid var(--hf-border-strong);
+  }
+
+  .tournament-table--review tbody tr:last-child {
+    border-bottom: none;
+  }
+
+  .tournament-table--review tbody th,
+  .tournament-table--review tbody td {
+    display: block;
+    padding: 0;
+    border: none;
+  }
+
+  .tournament-table--review tbody th {
+    flex: 1 1 70%;
+  }
+
+  .tournament-table--review tbody .num {
+    text-align: left;
+  }
+
+  .tournament-table--review td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    font: 600 10px var(--font-mono);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--hf-muted-1);
+  }
+
+  .tournament-table--review .player-check-verdict {
+    flex: 1 1 100%;
+  }
+}

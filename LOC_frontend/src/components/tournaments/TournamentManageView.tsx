@@ -32,11 +32,20 @@ const VERDICT_ORDER = { fail: 0, suspect: 1, review: 2, notice: 3, ok: 4 } as co
 function PlayerCheckCells({ player, children }: { player: ReviewPlayer | ReviewFreeAgent; children?: React.ReactNode }) {
   return (
     <>
-      <td>{player.soloTier === 'Unranked' ? 'Sin rango' : formatRank(player.soloTier, player.soloDivision)}</td>
-      <td className="num">{player.summonerLevel}</td>
-      <td className="num">{player.soloGames}</td>
-      <td className="num">{player.soloWinrate === null ? '—' : `${Math.round(player.soloWinrate * 100)}%`}</td>
-      <td>
+      {/* data-label: the column name, shown beside each value when phones stack the row. */}
+      <td data-label="Rango">
+        {player.soloTier === 'Unranked' ? 'Sin rango' : formatRank(player.soloTier, player.soloDivision)}
+      </td>
+      <td data-label="Nivel" className="num">
+        {player.summonerLevel}
+      </td>
+      <td data-label="Partidas" className="num">
+        {player.soloGames}
+      </td>
+      <td data-label="Winrate" className="num">
+        {player.soloWinrate === null ? '—' : `${Math.round(player.soloWinrate * 100)}%`}
+      </td>
+      <td className="player-check-verdict">
         <span className={`verdict verdict--${player.eligibility.verdict}`}>{VERDICT_LABELS[player.eligibility.verdict]}</span>
         {player.eligibility.reasons.map((reason) => (
           <span key={reason} className="verdict-reason">
@@ -89,7 +98,7 @@ function FreeAgentsSection({
         <p className="tournament-muted">Nadie ha postulado sin equipo todavía.</p>
       ) : (
         <div className="tournament-table-wrap">
-          <table className="tournament-table">
+          <table className="tournament-table tournament-table--review">
             <thead>
               <tr>
                 <th scope="col" style={{ width: '5%' }}>
@@ -123,7 +132,7 @@ function FreeAgentsSection({
                     {agent.riotId}
                     {agent.discord && <span className="verdict-reason">Discord: {agent.discord}</span>}
                   </th>
-                  <td>{agent.roles.map((role) => ROLE_LABELS[role] ?? role).join(', ')}</td>
+                  <td data-label="Líneas">{agent.roles.map((role) => ROLE_LABELS[role] ?? role).join(', ')}</td>
                   <PlayerCheckCells player={agent}>
                     <button
                       type="button"
@@ -240,7 +249,7 @@ function TeamReview({ team, isOpen }: { team: ReviewTeam; isOpen: boolean }) {
       {team.reviewNote && <p className="tournament-note">Les pediste: {team.reviewNote}</p>}
 
       <div className="tournament-table-wrap">
-        <table className="tournament-table">
+        <table className="tournament-table tournament-table--review">
           <thead>
             <tr>
               <th scope="col" style={{ width: '24%' }}>Jugador</th>

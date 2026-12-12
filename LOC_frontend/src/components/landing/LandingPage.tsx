@@ -36,7 +36,7 @@ export function LandingPage() {
         <a className="landing-link" href={LOGIN_HASH}>
           Iniciar sesión
         </a>
-        <a className="secondary-btn landing-btn" href={REGISTER_HASH}>
+        <a className="secondary-btn landing-btn landing-header-signup" href={REGISTER_HASH}>
           Crear cuenta
         </a>
       </LandingHeader>

@@ -391,3 +391,51 @@ button.landing-link {
   align-self: flex-end;
   font-size: 13px;
 }
+
+/* Phones: header on one row, and less air between sections. */
+@media (max-width: 640px) {
+  .landing-header {
+    flex-wrap: nowrap;
+    gap: 8px;
+    padding-top: 16px;
+    padding-bottom: 16px;
+  }
+
+  .landing-brand {
+    gap: 8px;
+    font-size: 15px;
+    white-space: nowrap;
+  }
+
+  .landing-header-actions {
+    flex-wrap: nowrap;
+    gap: 4px;
+  }
+
+  .landing-header-actions .landing-link {
+    padding: 0 6px;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+
+  .landing-hero {
+    padding-top: 32px;
+    padding-bottom: 40px;
+  }
+
+  .landing-section {
+    padding-top: 40px;
+    padding-bottom: 40px;
+  }
+
+  .landing-cta-band {
+    padding-bottom: 40px;
+  }
+}
+
+/* Too narrow for both: the hero's button already leads to sign-up. */
+@media (max-width: 480px) {
+  .landing-header-signup {
+    display: none;
+  }
+}
