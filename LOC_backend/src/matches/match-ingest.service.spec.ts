@@ -215,7 +215,9 @@ describe('MatchIngestService', () => {
         riotParticipant({ puuid: 'puuid-stranger', participantId: 3 }),
       ]);
 
-      await service.storeMatch('acc-1', 'LAS', 'puuid-me', match);
+      await service.storeMatch('acc-1', 'LAS', 'puuid-me', match, {
+        withTimeline: true,
+      });
 
       const { data, skipDuplicates } = storedParticipants();
       expect(skipDuplicates).toBe(true);
@@ -244,6 +246,7 @@ describe('MatchIngestService', () => {
         'LAS',
         'puuid-me',
         riotMatch([riotParticipant()]),
+        { withTimeline: true },
       );
 
       expect(prismaMock.match.upsert).not.toHaveBeenCalled();
@@ -260,6 +263,7 @@ describe('MatchIngestService', () => {
         'LAS',
         'puuid-me',
         riotMatch([riotParticipant({ puuid: 'puuid-me' })]),
+        { withTimeline: true },
       );
 
       const { data } = storedParticipants();
@@ -284,9 +288,39 @@ describe('MatchIngestService', () => {
             teamPosition: 'MIDDLE',
           }),
         ]),
+        { withTimeline: true },
       );
 
       expect(riotMock.getMatchTimeline).toHaveBeenCalledTimes(1);
+      const { data } = storedParticipants();
+      expect(data[0]).toMatchObject({
+        midRoamFramesTracked: null,
+        midRoamFramesAway: null,
+      });
+    });
+
+    it('skips the timeline, and the role lookup, when not asked for one', async () => {
+      givenStorable();
+      prismaMock.matchParticipant.groupBy.mockResolvedValue([
+        { teamPosition: 'MIDDLE', _count: { _all: 20 } },
+      ]);
+
+      await service.storeMatch(
+        'acc-1',
+        'LAS',
+        'puuid-me',
+        riotMatch([
+          riotParticipant({
+            puuid: 'puuid-me',
+            participantId: 1,
+            teamPosition: 'MIDDLE',
+          }),
+        ]),
+        { withTimeline: false },
+      );
+
+      expect(riotMock.getMatchTimeline).not.toHaveBeenCalled();
+      expect(prismaMock.matchParticipant.groupBy).not.toHaveBeenCalled();
       const { data } = storedParticipants();
       expect(data[0]).toMatchObject({
         midRoamFramesTracked: null,
@@ -319,6 +353,7 @@ describe('MatchIngestService', () => {
             assists: 8,
           }),
         ]),
+        { withTimeline: true },
       );
 
       expect(prismaMock.championLearning.update).toHaveBeenCalledWith({
@@ -353,6 +388,7 @@ describe('MatchIngestService', () => {
         { id: 'acc-1', server: 'LAS' },
         'puuid-me',
         ['LA2_bad', 'LA2_good'],
+        { withTimeline: false },
       );
 
       expect(result).toEqual({ synced: 1, failed: 1 });
