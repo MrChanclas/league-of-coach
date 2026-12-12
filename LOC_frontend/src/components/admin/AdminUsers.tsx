@@ -1,8 +1,14 @@
 import { useState } from 'react'
 import type { SubmitEvent } from 'react'
-import { useAdminUserStrikes, useAdminUsers, useRevokeStrikeMutation } from '../../hooks/useAdmin'
-import type { AdminStrike, AdminUser } from '../../types/admin'
-import { SEVERITY_LABELS, formatAccount, formatDate } from './adminFormat'
+import {
+  useAdminUserStrikes,
+  useAdminUsers,
+  useGiveStrikeMutation,
+  useRevokeStrikeMutation,
+  useSetCreatorMutation,
+} from '../../hooks/useAdmin'
+import type { AdminStrike, AdminUser, StrikeSeverity } from '../../types/admin'
+import { BAN_POINTS, SEVERITY_LABELS, SEVERITY_POINTS, formatAccount, formatDate } from './adminFormat'
 
 export function AdminUsers() {
   const [draft, setDraft] = useState('')
@@ -42,13 +48,22 @@ export function AdminUsers() {
 
 function UserCard({ user }: { user: AdminUser }) {
   const [isOpen, setIsOpen] = useState(false)
+  const setCreator = useSetCreatorMutation()
+  const isCreator = Boolean(user.creatorApprovedAt)
+
+  const handleToggleCreator = () => {
+    const question = isCreator
+      ? `¿Quitarle a ${user.name} el permiso de crear torneos? Sus torneos ya creados siguen.`
+      : `¿Aprobar a ${user.name} como creador? Podrá crear torneos.`
+    if (window.confirm(question)) setCreator.mutate({ userId: user.id, approved: !isCreator })
+  }
 
   return (
     <article className="admin-card">
       <header className="admin-card-head">
         <strong>{user.name}</strong>
-        {user.banned && <span className="admin-badge admin-badge--sanctioned">Fuera de Social</span>}
-        {user.lookingForDuo && <span className="admin-badge">Buscando duo</span>}
+        {user.banned && <span className="admin-badge admin-badge--sanctioned">Fuera de torneos</span>}
+        {isCreator && <span className="admin-badge">Creador</span>}
       </header>
       <p className="admin-muted">
         {user.email}
@@ -68,11 +83,20 @@ function UserCard({ user }: { user: AdminUser }) {
           {user.activePoints} {user.activePoints === 1 ? 'strike vigente' : 'strikes vigentes'}
           {user.banned && user.bannedUntil && ` · hasta ${formatDate(user.bannedUntil)}`}
         </span>
+        <button type="button" className="secondary-btn" disabled={setCreator.isPending} onClick={handleToggleCreator}>
+          {isCreator ? 'Quitar creador' : 'Aprobar como creador'}
+        </button>
         <button type="button" className="secondary-btn" onClick={() => setIsOpen((open) => !open)}>
-          {isOpen ? 'Ocultar historial' : 'Ver historial de strikes'}
+          {isOpen ? 'Ocultar strikes' : 'Strikes'}
         </button>
       </div>
-      {isOpen && <StrikeHistory userId={user.id} />}
+      {setCreator.error && <p className="admin-error">{setCreator.error.message}</p>}
+      {isOpen && (
+        <>
+          <GiveStrikeForm user={user} />
+          <StrikeHistory userId={user.id} />
+        </>
+      )}
     </article>
   )
 }
@@ -122,5 +146,53 @@ function StrikeHistory({ userId }: { userId: string }) {
         )
       })}
     </ul>
+  )
+}
+
+const SEVERITIES: StrikeSeverity[] = ['leve', 'moderado', 'grave']
+
+function GiveStrikeForm({ user }: { user: AdminUser }) {
+  const giveStrike = useGiveStrikeMutation()
+  const [severity, setSeverity] = useState<StrikeSeverity>('leve')
+  const [reason, setReason] = useState('')
+
+  const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    const pointsAfter = user.activePoints + SEVERITY_POINTS[severity]
+    const warning =
+      pointsAfter >= BAN_POINTS && !user.banned
+        ? ` Llega a ${pointsAfter} puntos y queda fuera de torneos.`
+        : ''
+    if (!window.confirm(`¿Dar un strike ${SEVERITY_LABELS[severity].toLowerCase()} a ${user.name}?${warning}`)) return
+    giveStrike.mutate({ userId: user.id, severity, reason }, { onSuccess: () => setReason('') })
+  }
+
+  return (
+    <form className="admin-search" onSubmit={handleSubmit}>
+      <select
+        value={severity}
+        onChange={(event) => setSeverity(event.target.value as StrikeSeverity)}
+        aria-label="Gravedad del strike"
+      >
+        {SEVERITIES.map((option) => (
+          <option key={option} value={option}>
+            {SEVERITY_LABELS[option]} ({SEVERITY_POINTS[option]})
+          </option>
+        ))}
+      </select>
+      <input
+        value={reason}
+        onChange={(event) => setReason(event.target.value)}
+        placeholder="Motivo (el usuario lo verá)"
+        aria-label="Motivo del strike"
+        minLength={3}
+        maxLength={500}
+        required
+      />
+      <button type="submit" className="secondary-btn" disabled={giveStrike.isPending}>
+        Dar strike
+      </button>
+      {giveStrike.error && <p className="admin-error">{giveStrike.error.message}</p>}
+    </form>
   )
 }

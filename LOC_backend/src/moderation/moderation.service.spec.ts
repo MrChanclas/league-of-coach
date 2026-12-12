@@ -3,7 +3,7 @@ import { computeStanding } from './moderation.service';
 const day = (n: number) => new Date(Date.UTC(2026, 0, n));
 
 describe('computeStanding', () => {
-  it('lets a user with fewer than 3 points into Social', () => {
+  it('lets a user with fewer than 3 points into tournaments', () => {
     expect(computeStanding([{ points: 2, expiresAt: day(10) }])).toEqual({
       activePoints: 2,
       banned: false,

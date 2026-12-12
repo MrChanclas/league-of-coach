@@ -22,12 +22,11 @@ import {
 import { AdminSessionGuard } from './admin-session.guard';
 import {
   AdminLoginSchema,
-  ListDuosQuerySchema,
-  ListReportsQuerySchema,
+  GiveStrikeSchema,
   ListUsersQuerySchema,
-  ResolveReportSchema,
+  SetCreatorSchema,
   type AdminLoginInput,
-  type ResolveReportInput,
+  type GiveStrikeInput,
 } from './admin.schemas';
 import { AdminService } from './admin.service';
 
@@ -90,28 +89,22 @@ export class AdminController {
     return this.admin.listUserStrikes(id);
   }
 
-  @Get('duos')
-  listDuos(
-    @Query(new ZodValidationPipe(ListDuosQuerySchema))
-    query: z.infer<typeof ListDuosQuerySchema>,
-  ) {
-    return this.admin.listDuos(query.status);
-  }
-
-  @Get('reports')
-  listReports(
-    @Query(new ZodValidationPipe(ListReportsQuerySchema))
-    query: z.infer<typeof ListReportsQuerySchema>,
-  ) {
-    return this.admin.listReports(query.status);
-  }
-
-  @Post('reports/:id/resolve')
-  resolveReport(
+  @Post('users/:id/strikes')
+  giveStrike(
     @Param('id') id: string,
-    @Body(new ZodValidationPipe(ResolveReportSchema)) body: ResolveReportInput,
+    @Body(new ZodValidationPipe(GiveStrikeSchema)) body: GiveStrikeInput,
   ) {
-    return this.admin.resolveReport(id, body);
+    return this.admin.giveStrike(id, body);
+  }
+
+  // Only approved creators can open tournaments.
+  @Post('users/:id/creator')
+  setCreator(
+    @Param('id') id: string,
+    @Body(new ZodValidationPipe(SetCreatorSchema))
+    body: z.infer<typeof SetCreatorSchema>,
+  ) {
+    return this.admin.setCreator(id, body.approved);
   }
 
   @Post('strikes/:id/revoke')

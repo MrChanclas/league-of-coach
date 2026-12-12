@@ -32,6 +32,7 @@ import { useMatchSync } from './hooks/useMatchSync'
 import { useStatusMessage } from './hooks/useStatusMessage'
 import { useTabNavigation } from './hooks/useTabNavigation'
 import { getDdragonVersion } from './lib/riotAssets'
+import { takeReturnPath } from './lib/tournaments'
 import { BLANK_ACCOUNT_FORM, HOME_RECENT_DAYS, queryKeys } from './constants'
 import type { AccountForm, GoalCreateInput, PoolSlotKey, ReplacePoolEntryInput, TimeRange } from './types/dashboard'
 
@@ -52,6 +53,13 @@ function App() {
   useEffect(() => {
     void getDdragonVersion().then(setDdragonVersion)
   }, [])
+
+  // Back to the page that sent the player to sign in, e.g. a tournament's.
+  useEffect(() => {
+    if (!isSignedIn) return
+    const returnPath = takeReturnPath()
+    if (returnPath) window.location.assign(returnPath)
+  }, [isSignedIn])
 
   const userDisplayName = useMemo(
     () => user?.fullName ?? user?.primaryEmailAddress?.emailAddress ?? 'League of Coach',
@@ -177,7 +185,7 @@ function App() {
 
       const baseMessage = payload.message ?? 'Cuenta detectada y vinculada correctamente.'
       setStatus(
-        payload.created
+        payload.created && internalUser.accountPurpose === 'analysis'
           ? `${baseMessage} Sincroniza sus partidas para que el análisis sea preciso.`
           : baseMessage,
       )
@@ -254,7 +262,7 @@ function App() {
   const handleDeleteUser = async () => {
     if (!internalUser) return
     const confirmed = window.confirm(
-      '¿Seguro que quieres eliminar tu cuenta de League of Coach? Se borrarán tus cuentas vinculadas, objetivos, pools, duos y chats. No se puede deshacer.',
+      '¿Seguro que quieres eliminar tu cuenta de League of Coach? Se borrarán tus cuentas vinculadas, objetivos, pools, equipos y torneos. No se puede deshacer.',
     )
     if (!confirmed) return
 
@@ -292,8 +300,6 @@ function App() {
       isLoadingDashboard={dashboardQuery.isLoading}
       accountForm={accountForm}
       matches={matches}
-      hasOlderMatches={matchesQuery.data?.hasOlderMatches ?? false}
-      historyWindowDays={matchesQuery.data?.windowDays ?? null}
       statsSummary={statsSummary}
       homeStatsSummary={homeStatsQuery.data ?? null}
       streak={streak}
@@ -314,6 +320,7 @@ function App() {
       onSavePool={handleSavePool}
       onAddPoolOutsider={handleAddPoolOutsider}
       onboardingCompletedAt={internalUser?.onboardingCompletedAt}
+      accountPurpose={internalUser?.accountPurpose}
       onCompleteOnboarding={handleCompleteOnboarding}
       onTimeRangeChange={setTimeRange}
       onTabChange={handleTabChange}

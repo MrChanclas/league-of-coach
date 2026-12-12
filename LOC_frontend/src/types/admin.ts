@@ -1,5 +1,4 @@
 export type StrikeSeverity = 'leve' | 'moderado' | 'grave'
-export type ReportDecision = 'dismiss' | StrikeSeverity
 
 export type AdminAccountSummary = {
   id: string
@@ -20,8 +19,8 @@ export type AdminStanding = {
 export type AdminOverview = {
   users: number
   accounts: number
-  activeDuos: number
-  pendingReports: number
+  creators: number
+  openTournaments: number
   usersWithStrikes: number
   bannedUsers: number
 }
@@ -32,7 +31,8 @@ export type AdminUser = AdminStanding & {
   email: string
   discordUsername: string | null
   createdAt: string
-  lookingForDuo: boolean
+  // Set when the admin approves them to open tournaments.
+  creatorApprovedAt: string | null
   accounts: AdminAccountSummary[]
 }
 
@@ -47,32 +47,6 @@ export type AdminStrike = {
   reportId: string | null
   // Computed by the backend: neither revoked nor expired.
   active: boolean
-}
-
-export type AdminDuo = {
-  id: string
-  queue: string
-  createdAt: string
-  endedAt: string | null
-  userA: { id: string; name: string }
-  userB: { id: string; name: string }
-  accountA: AdminAccountSummary
-  accountB: AdminAccountSummary
-  _count: { reports: number; messages: number }
-}
-
-type ReportParty = { id: string; name: string; account: AdminAccountSummary }
-
-export type AdminReport = {
-  id: string
-  reason: string
-  status: 'pending' | 'dismissed' | 'sanctioned'
-  createdAt: string
-  resolvedAt: string | null
-  strikes: { severity: StrikeSeverity; points: number; reason: string }[]
-  duo: { id: string; queue: string; createdAt: string }
-  reporter: ReportParty
-  reported: ReportParty & AdminStanding
 }
 
 export type AdminLoginResponse = {

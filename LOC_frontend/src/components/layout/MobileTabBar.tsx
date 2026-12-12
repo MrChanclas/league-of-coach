@@ -9,20 +9,11 @@ function TabGlyph({ tab, active }: TabGlyphProps) {
   const stroke = active ? 'var(--hf-gold)' : 'var(--hf-muted-4)'
   const fill = stroke
 
-  if (tab === 'cuentas') {
+  if (tab === 'inicio') {
     return (
       <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden>
-        <rect x="4" y="2" width="13" height="10" rx="2" stroke={stroke} strokeWidth="1.6" />
-        <rect x="7" y="8" width="13" height="10" rx="2" stroke={stroke} strokeWidth="1.6" fill="rgba(10,12,16,.94)" />
-      </svg>
-    )
-  }
-  if (tab === 'partidas') {
-    return (
-      <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden>
-        <rect x="3" y="4" width="18" height="1.8" rx="0.9" fill={fill} />
-        <rect x="3" y="10" width="13" height="1.8" rx="0.9" fill={fill} />
-        <rect x="3" y="16" width="16" height="1.8" rx="0.9" fill={fill} />
+        <path d="M3 10.5 11 3.5l8 7V19H3Z" stroke={stroke} strokeWidth="1.6" strokeLinejoin="round" />
+        <rect x="8.5" y="13" width="5" height="6" rx="1" fill={fill} />
       </svg>
     )
   }
@@ -44,13 +35,11 @@ function TabGlyph({ tab, active }: TabGlyphProps) {
       </svg>
     )
   }
-  if (tab === 'social') {
+  if (tab === 'torneos') {
     return (
       <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden>
-        <circle cx="8" cy="8" r="3.2" stroke={stroke} strokeWidth="1.6" />
-        <circle cx="15" cy="9" r="2.6" stroke={stroke} strokeWidth="1.6" />
-        <path d="M2.5 18.5c.6-3 2.8-4.7 5.5-4.7s4.9 1.7 5.5 4.7" stroke={stroke} strokeWidth="1.6" strokeLinecap="round" />
-        <path d="M14.5 13.8c2.4 0 4.3 1.5 4.9 4.2" stroke={stroke} strokeWidth="1.6" strokeLinecap="round" />
+        <path d="M2.5 4.5h5v5h-5M2.5 12.5h5v5h-5M7.5 7h4v8h-4M11.5 11h4" stroke={stroke} strokeWidth="1.6" strokeLinejoin="round" />
+        <circle cx="18" cy="11" r="2.5" fill={fill} />
       </svg>
     )
   }

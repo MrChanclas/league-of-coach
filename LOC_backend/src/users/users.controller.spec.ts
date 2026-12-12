@@ -1,6 +1,7 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { UsersController } from './users.controller';
 import { UsersService } from './users.service';
+import { AccountPurposeService } from './account-purpose.service';
 import { AuthzService } from '../auth/authz.service';
 import { DiscordService } from '../discord/discord.service';
 import { GoalsService } from '../goals/goals.service';
@@ -14,6 +15,7 @@ describe('UsersController', () => {
       controllers: [UsersController],
       providers: [
         UsersService,
+        AccountPurposeService,
         AuthzService,
         {
           provide: PrismaService,

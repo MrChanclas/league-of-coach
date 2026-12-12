@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useSocialStanding } from '../../hooks/useSocial'
+import { useStanding } from '../../hooks/useTournaments'
 
 // Remembers, per browser, the newest strike already seen. Storage can be
 // blocked: then the alert simply shows until it's closed on each visit.
@@ -14,8 +14,8 @@ function readSeen(): string | null {
 }
 
 /** Shown on every tab when the user gets a strike they haven't seen yet. */
-export function StrikeAlert({ isSignedIn, onOpenSocial }: { isSignedIn: boolean; onOpenSocial: () => void }) {
-  const latest = useSocialStanding(isSignedIn).data?.strikes[0]
+export function StrikeAlert({ isSignedIn, onOpenDetail }: { isSignedIn: boolean; onOpenDetail: () => void }) {
+  const latest = useStanding(isSignedIn).data?.strikes[0]
   const [seenId, setSeenId] = useState(readSeen)
 
   if (!latest || latest.id === seenId) return null
@@ -31,14 +31,14 @@ export function StrikeAlert({ isSignedIn, onOpenSocial }: { isSignedIn: boolean;
 
   return (
     <div className="dashboard-status strike-alert" role="alert">
-      <span>Recibiste un strike en Social por un reporte de duo: {latest.reason}</span>
+      <span>Recibiste un strike: {latest.reason}</span>
       <div className="strike-alert-actions">
         <button
           type="button"
           className="secondary-btn"
           onClick={() => {
             markSeen()
-            onOpenSocial()
+            onOpenDetail()
           }}
         >
           Ver detalle

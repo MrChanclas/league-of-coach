@@ -77,6 +77,8 @@ export class BackfillRunnerService {
 
     const pending = await this.prisma.lolAccount.findMany({
       where: {
+        // Tournament-only users never asked for their history.
+        user: { accountPurpose: 'analysis' },
         OR: [
           { seasonBackfillDoneFor: null },
           { seasonBackfillDoneFor: { not: seasonStart } },

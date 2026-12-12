@@ -1,5 +1,5 @@
 import { AccountBand } from './AccountBand'
-import { AccountsGrid } from './AccountsGrid'
+import { RecentMatchesCard } from './RecentMatchesCard'
 import { LearningPreviewCard } from '../learning/LearningPreviewCard'
 import { ObjectivesPreviewCard } from '../goals/ObjectivesPreviewCard'
 import { PoolChampMiniCard } from '../poolchamp/PoolChampMiniCard'
@@ -11,9 +11,7 @@ import type { AccountTabPanelProps } from '../../types/components'
 
 export function AccountTabPanel({
   onOpenAccountModal,
-  userAccounts,
   activeAccount,
-  currentAccountId,
   ddragonVersion,
   statsSummary,
   homeStatsSummary,
@@ -22,14 +20,13 @@ export function AccountTabPanel({
   weeklyActivity,
   goalsByAccount,
   lessons,
+  matches,
   timeRange,
   checklistCompleted,
   championRoster,
   hasChampionPool,
   poolView,
   onTimeRangeChange,
-  onSetCurrentAccountId,
-  onDeleteAccount,
   onGoToGoals,
   onGoToLearning,
   onGoToPoolChamp,
@@ -52,13 +49,6 @@ export function AccountTabPanel({
             </button>
           </div>
         </div>
-        <AccountsGrid
-          userAccounts={userAccounts}
-          currentAccountId={currentAccountId}
-          ddragonVersion={ddragonVersion}
-          onSetCurrentAccountId={onSetCurrentAccountId}
-          onDeleteAccount={onDeleteAccount}
-        />
       </div>
     )
   }
@@ -131,13 +121,7 @@ export function AccountTabPanel({
           </div>
         </div>
 
-        <AccountsGrid
-          userAccounts={userAccounts}
-          currentAccountId={currentAccountId}
-          ddragonVersion={ddragonVersion}
-          onSetCurrentAccountId={onSetCurrentAccountId}
-          onDeleteAccount={onDeleteAccount}
-        />
+        <RecentMatchesCard account={activeAccount} matches={matches} ddragonVersion={ddragonVersion} />
       </div>
     </div>
   )

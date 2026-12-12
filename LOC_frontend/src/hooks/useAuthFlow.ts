@@ -4,12 +4,12 @@ import { getClerkErrorMessage } from '../lib/auth'
 import type { AuthFlow, AuthForm, AuthMode, AuthView } from '../types/auth'
 
 /** Every Clerk call behind the login screen: sign-in, sign-up with email verification, password reset and Google OAuth. */
-export function useAuthFlow(): AuthFlow {
+export function useAuthFlow(initialMode: AuthMode = 'login'): AuthFlow {
   const { isLoaded: isUserLoaded } = useUser()
   const { signIn, setActive: setActiveSignIn, isLoaded: isSignInLoaded } = useSignIn()
   const { signUp, setActive: setActiveSignUp, isLoaded: isSignUpLoaded } = useSignUp()
 
-  const [authMode, setAuthMode] = useState<AuthMode>('login')
+  const [authMode, setAuthMode] = useState<AuthMode>(initialMode)
   const [authView, setAuthView] = useState<AuthView>('form')
   const [form, setForm] = useState<AuthForm>({ name: '', email: '', password: '' })
   const [code, setCode] = useState('')

@@ -7,27 +7,38 @@ datasource db {
 }
 
 model User {
-  id                    String       @id @default(cuid())
-  clerkId               String       @unique
+  id                    String                 @id @default(cuid())
+  clerkId               String                 @unique
   name                  String
-  email                 String       @unique
-  role                  String       @default("user")
-  createdAt             DateTime     @default(now())
+  email                 String                 @unique
+  role                  String                 @default("user")
+  createdAt             DateTime               @default(now())
   // Null hasta que el usuario termina o salta el recorrido de onboarding en
   // su primer ingreso al panel. Se guarda en la base (no en localStorage)
   // para que no vuelva a aparecer al cambiar de dispositivo.
   onboardingCompletedAt DateTime?
   // Copied from the Discord account linked in Clerk (see
-  // users.service.ts syncDiscordIdentity). Shown to a duo partner so they can
-  // also talk outside LoC; null until the user links Discord.
-  discordId             String?      @unique
+  // users.service.ts syncDiscordIdentity). Shown to a tournament's creator
+  // so they can reach a team's captain; null until the user links Discord.
+  discordId             String?                @unique
   discordUsername       String?
+  // Set by the admin panel: only approved creators can open tournaments.
+  creatorApprovedAt     DateTime?
+  // What the user signed up for, asked right after registering: 'analysis'
+  // (season backfill, rank polling) or 'tournament' (Riot is only asked at
+  // tournament entry, to spare the API key). Null until they answer; set to
+  // 'tournament' on their first entry if they came in through a tournament.
+  accountPurpose        String?
   accounts              LolAccount[]
+  tournaments           Tournament[]
+  captainOf             TournamentTeam[]
+  tournamentEntries     TournamentTeamMember[]
+  freeAgentEntries      TournamentFreeAgent[]
   duoProfile            DuoProfile?
-  sentDuoRequests       DuoRequest[] @relation("DuoRequestFrom")
-  receivedDuoRequests   DuoRequest[] @relation("DuoRequestTo")
-  duosAsA               Duo[]        @relation("DuoUserA")
-  duosAsB               Duo[]        @relation("DuoUserB")
+  sentDuoRequests       DuoRequest[]           @relation("DuoRequestFrom")
+  receivedDuoRequests   DuoRequest[]           @relation("DuoRequestTo")
+  duosAsA               Duo[]                  @relation("DuoUserA")
+  duosAsB               Duo[]                  @relation("DuoUserB")
   duoMessages           DuoMessage[]
   duoReports            DuoReport[]
   strikes               Strike[]
@@ -73,6 +84,12 @@ model LolAccount {
   // instead (see recoverSeasonGames in matches.service.ts). Holds the season
   // start once that search has finished for the season.
   seasonRecoveryDoneFor    DateTime?
+  // Refreshed from Riot when the account enters a tournament (see
+  // EntryRefreshService), for the anti-smurf checks. `rankedInactivity`:
+  // 'current' (no Solo/Duo in the last 3 months), 'returned' (plays again
+  // after 3+ months without) or 'none'; null until first checked.
+  rankedInactivity         String?
+  entryCheckedAt           DateTime?
   learnings                ChampionLearning[]
   goals                    Goal[]
   matchParticipants        MatchParticipant[]
@@ -84,6 +101,8 @@ model LolAccount {
   duoRequestsTo            DuoRequest[]              @relation("DuoRequestToAccount")
   duosAsA                  Duo[]                     @relation("DuoAccountA")
   duosAsB                  Duo[]                     @relation("DuoAccountB")
+  tournamentEntries        TournamentTeamMember[]
+  freeAgentEntries         TournamentFreeAgent[]
 
   @@index([userId])
 }
@@ -301,7 +320,9 @@ model MatchParticipant {
   @@index([puuid])
 }
 
-// ─── Social: duo finder, duos and their chat (see src/social) ─────────────
+// ─── Social: duo finder, duos and their chat ──────────────────────────────
+// shortcut: Social was removed from the app, but its tables stay so no user
+// data is lost; drop them in a migration once that data is no longer wanted.
 
 // A player's public "looking for duo" card. One per user; it searches with
 // one of their Riot accounts (rank and region come from that account, never
@@ -434,5 +455,119 @@ model Strike {
   expiresAt DateTime
   revokedAt DateTime?
 
+  @@index([userId])
+}
+
+// ─── Torneos 5v5 (see src/tournaments) ───────────────────────────────────
+
+// Opened by an approved creator for one server, with a rank cap. 'open'
+// takes registrations; generating the bracket moves it to 'in_progress',
+// and recording the final's winner to 'finished'.
+model Tournament {
+  id                   String                 @id @default(cuid())
+  slug                 String                 @unique
+  name                 String
+  server               String // 'LAS' | 'LAN'
+  rankCap              String? // highest tier allowed (TIER_ORDER); null = no cap
+  maxTeams             Int
+  registrationClosesAt DateTime
+  startsAt             DateTime
+  rules                String
+  status               String                 @default("open") // 'open' | 'in_progress' | 'finished'
+  // 'open': listed, anyone eligible signs up. 'invite': unlisted, signing up
+  // takes `accessCode`, which only the creator sees and shares.
+  entryMode            String                 @default("open")
+  accessCode           String?                @unique
+  bestOf               Int                    @default(1) // games per series: 1, 3 or 5
+  finalBestOf          Int                    @default(3)
+  creatorId            String
+  creator              User                   @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+  createdAt            DateTime               @default(now())
+  teams                TournamentTeam[]
+  members              TournamentTeamMember[]
+  matches              TournamentMatch[]
+  freeAgents           TournamentFreeAgent[]
+
+  @@index([creatorId])
+  @@index([status, startsAt])
+}
+
+// Created by its captain, who shares `inviteCode` with the other players.
+// Any change to the roster sends an approved team back to 'pending'.
+model TournamentTeam {
+  id           String                 @id @default(cuid())
+  tournamentId String
+  tournament   Tournament             @relation(fields: [tournamentId], references: [id], onDelete: Cascade)
+  name         String
+  captainId    String
+  captain      User                   @relation(fields: [captainId], references: [id], onDelete: Cascade)
+  inviteCode   String                 @unique
+  status       String                 @default("pending") // 'pending' | 'approved' | 'rejected'
+  // What the creator asked the team to fix, shown to its players.
+  reviewNote   String?
+  createdAt    DateTime               @default(now())
+  members      TournamentTeamMember[]
+  matchesAsA   TournamentMatch[]      @relation("MatchTeamA")
+  matchesAsB   TournamentMatch[]      @relation("MatchTeamB")
+  matchesWon   TournamentMatch[]      @relation("MatchWinner")
+
+  @@unique([tournamentId, name])
+}
+
+// One player of a team and the Riot account they play with. `tournamentId`
+// is repeated here so a player or an account fits in only one team.
+model TournamentTeamMember {
+  id           String         @id @default(cuid())
+  tournamentId String
+  tournament   Tournament     @relation(fields: [tournamentId], references: [id], onDelete: Cascade)
+  teamId       String
+  team         TournamentTeam @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  userId       String
+  user         User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accountId    String
+  account      LolAccount     @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  joinedAt     DateTime       @default(now())
+
+  @@unique([tournamentId, userId])
+  @@unique([tournamentId, accountId])
+  @@index([teamId])
+}
+
+// A single-elimination match. Round 1 is the first; the winner moves to
+// (round + 1, floor(position / 2)). A null team in round 1 is a bye.
+model TournamentMatch {
+  id           String          @id @default(cuid())
+  tournamentId String
+  tournament   Tournament      @relation(fields: [tournamentId], references: [id], onDelete: Cascade)
+  round        Int
+  position     Int
+  teamAId      String?
+  teamA        TournamentTeam? @relation("MatchTeamA", fields: [teamAId], references: [id], onDelete: SetNull)
+  teamBId      String?
+  teamB        TournamentTeam? @relation("MatchTeamB", fields: [teamBId], references: [id], onDelete: SetNull)
+  winnerId     String?
+  winner       TournamentTeam? @relation("MatchWinner", fields: [winnerId], references: [id], onDelete: SetNull)
+  // Games won in the series; null until the creator records the result.
+  scoreA       Int?
+  scoreB       Int?
+
+  @@unique([tournamentId, round, position])
+}
+
+// A player without a team. The creator puts them in a team, which removes
+// this row; so does the player joining a team on their own.
+model TournamentFreeAgent {
+  id           String     @id @default(cuid())
+  tournamentId String
+  tournament   Tournament @relation(fields: [tournamentId], references: [id], onDelete: Cascade)
+  userId       String
+  user         User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accountId    String
+  account      LolAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  roles        String[] // ROLE_KEYS the player can play
+  createdAt    DateTime   @default(now())
+
+  @@unique([tournamentId, userId])
+  @@unique([tournamentId, accountId])
   @@index([userId])
 }

@@ -13,6 +13,7 @@ export function LearningTabPanel({
   gamesAnalyzed,
   ddragonVersion,
   overallStats,
+  matches,
   selectedIndex,
   onSelectIndex,
   hasPool,
@@ -54,6 +55,8 @@ export function LearningTabPanel({
         accountId={activeAccount.id}
         ddragonVersion={ddragonVersion}
         overallStats={overallStats}
+        matches={matches}
+        server={activeAccount.server}
         onBack={() => onSelectIndex(null)}
         onPrevious={() => onSelectIndex(Math.max(0, selectedIndex - 1))}
         onNext={() => onSelectIndex(Math.min(lessons.length - 1, selectedIndex + 1))}

@@ -59,8 +59,9 @@ Cada carpeta de `src/` es un módulo de Nest con su controlador, servicio y mód
 | `champion-pools` | Pool Champ: pool por línea, recomendación y rendimiento por campeón. |
 | `champion-guides` | Guías por campeón (`data/manual-guides/`) y versión de Data Dragon. |
 | `feedback`, `discord` | Feedback del login y alertas a Discord, sin menciones. Además, el filtro global de excepciones. |
-| `admin` | Panel de admin: login propio con sesión firmada (`AdminSessionGuard`), resumen, usuarios, duos y resolución de reportes. |
-| `moderation` | Strikes: leve 1, moderado 2, grave 3, vencen a los 90 días. Con 3 vigentes el usuario queda fuera de Social. |
+| `tournaments` | Torneos 5v5 de creadores aprobados (LAS y LAN), abiertos o por invitación (link privado): inscripción de equipos con link de invitación o de jugadores libres que el creador agrupa, revisión de cada jugador con reglas de elegibilidad (`eligibility/`, una clase por criterio; una cuenta que no cumple no puede entrar) y bracket de eliminación directa con series Bo1/Bo3/Bo5 y marcador. La página pública (`/tournaments/by-slug/:slug`) no requiere sesión. |
+| `admin` | Panel de admin: login propio con sesión firmada (`AdminSessionGuard`), resumen, usuarios, aprobación de creadores y strikes. |
+| `moderation` | Strikes: leve 1, moderado 2, grave 3, vencen a los 90 días. Con 3 vigentes el usuario no puede crear ni inscribirse en torneos. |
 | `common` | Lógica pura y constantes compartidas: colas, temporada, orden de rangos, benchmarks por rol, rate limit. |
 
 ## Seguridad y límites

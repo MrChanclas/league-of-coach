@@ -7,7 +7,7 @@ export const STRIKE_POINTS: Record<StrikeSeverity, number> = {
   grave: 3,
 };
 
-// With this many points in force the user is kept out of Social.
-export const SOCIAL_BAN_POINTS = 3;
+// With this many points in force the user is kept out of tournaments.
+export const BAN_POINTS = 3;
 
 export const STRIKE_TTL_MS = 90 * 24 * 60 * 60 * 1000;

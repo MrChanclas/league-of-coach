@@ -4,18 +4,8 @@ import '../../styles/index.css'
 import '../../styles/admin.css'
 import { useAdminOverview } from '../../hooks/useAdmin'
 import { ADMIN_LOGOUT_EVENT, clearAdminToken, readAdminToken } from '../../lib/adminApi'
-import { AdminDuos } from './AdminDuos'
 import { AdminLogin } from './AdminLogin'
-import { AdminReports } from './AdminReports'
 import { AdminUsers } from './AdminUsers'
-
-type AdminSection = 'reportes' | 'usuarios' | 'duos'
-
-const SECTIONS: { key: AdminSection; label: string }[] = [
-  { key: 'reportes', label: 'Reportes' },
-  { key: 'usuarios', label: 'Usuarios' },
-  { key: 'duos', label: 'Duos' },
-]
 
 /** The admin panel at /admin: its own login, outside Clerk, and no player UI. */
 export default function AdminApp() {
@@ -39,16 +29,15 @@ export default function AdminApp() {
 }
 
 function AdminPanel({ onSignOut }: { onSignOut: () => void }) {
-  const [section, setSection] = useState<AdminSection>('reportes')
   const overview = useAdminOverview().data
 
   const stats = overview && [
-    { label: 'Reportes pendientes', value: overview.pendingReports, alert: overview.pendingReports > 0 },
     { label: 'Usuarios', value: overview.users },
     { label: 'Cuentas de Riot', value: overview.accounts },
-    { label: 'Duos activos', value: overview.activeDuos },
+    { label: 'Creadores aprobados', value: overview.creators },
+    { label: 'Torneos sin terminar', value: overview.openTournaments },
     { label: 'Con strikes vigentes', value: overview.usersWithStrikes },
-    { label: 'Fuera de Social', value: overview.bannedUsers },
+    { label: 'Fuera de torneos', value: overview.bannedUsers, alert: overview.bannedUsers > 0 },
   ]
 
   return (
@@ -74,22 +63,7 @@ function AdminPanel({ onSignOut }: { onSignOut: () => void }) {
         </div>
       )}
 
-      <nav className="admin-nav" aria-label="Secciones del panel">
-        {SECTIONS.map((item) => (
-          <button
-            key={item.key}
-            type="button"
-            aria-current={section === item.key ? 'page' : undefined}
-            onClick={() => setSection(item.key)}
-          >
-            {item.label}
-          </button>
-        ))}
-      </nav>
-
-      {section === 'reportes' && <AdminReports />}
-      {section === 'usuarios' && <AdminUsers />}
-      {section === 'duos' && <AdminDuos />}
+      <AdminUsers />
     </div>
   )
 }
