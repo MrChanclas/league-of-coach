@@ -1,6 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { getCurrentSeasonStart } from '../common/season';
+import { RiotApiService } from '../riot/riot-api.service';
 import { MatchesService } from './matches.service';
 import { SeasonRecoveryService } from './season-recovery.service';
 import { BACKFILL_JOB_BUDGET_MS } from './sync-budgets';
@@ -24,6 +25,7 @@ export class BackfillRunnerService {
     private readonly prisma: PrismaService,
     private readonly matches: MatchesService,
     private readonly seasonRecovery: SeasonRecoveryService,
+    private readonly riotApi: RiotApiService,
   ) {}
 
   /**
@@ -60,7 +62,10 @@ export class BackfillRunnerService {
 
     this.isBackfilling = true;
     try {
-      return await this.runPendingBackfills();
+      // Background budget: users syncing their own accounts go first.
+      return await this.riotApi.runInBackground(() =>
+        this.runPendingBackfills(),
+      );
     } finally {
       this.isBackfilling = false;
     }

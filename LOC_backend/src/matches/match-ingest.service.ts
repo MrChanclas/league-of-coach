@@ -21,6 +21,25 @@ import { sleep } from '../common/sleep';
 export const MATCH_FETCH_RETRIES = 5;
 const MATCH_FETCH_RETRY_DELAY_MS = 3000;
 
+type TimelineDerivedStats = Map<
+  number,
+  {
+    peelAdcDeathsTracked?: number;
+    peelAdcDeathsUnguarded?: number;
+    midRoamFramesTracked?: number;
+    midRoamFramesAway?: number;
+  }
+>;
+
+/**
+ * Whether storing a match also fetches its timeline (a second Riot request
+ * for that match). Only the sync's top-up, which brings in the account's
+ * newest games, asks for it: Aprendizaje's timeline lessons (peel, mid roams)
+ * read fine off recent games, and paying for a timeline on every game of a
+ * season backfill used to double what a new account costs.
+ */
+export type StoreMatchOptions = { withTimeline: boolean };
+
 /**
  * True for Prisma's "unique constraint failed" (P2002), which for an upsert
  * means somebody else inserted the very row it was about to create.
@@ -118,6 +137,7 @@ export class MatchIngestService {
     account: { id: string; server: string },
     puuid: string,
     newIds: string[],
+    options: StoreMatchOptions,
   ): Promise<{ synced: number; failed: number }> {
     let synced = 0;
     let failed = 0;
@@ -136,7 +156,13 @@ export class MatchIngestService {
       }
 
       try {
-        await this.storeMatch(account.id, account.server, puuid, matchDto);
+        await this.storeMatch(
+          account.id,
+          account.server,
+          puuid,
+          matchDto,
+          options,
+        );
         synced += 1;
       } catch (error) {
         // Kept separate from the fetch failure above: this one is ours, not
@@ -198,26 +224,8 @@ export class MatchIngestService {
     matchDto: RiotMatchDto,
     trackedParticipant: RiotMatchDto['info']['participants'][number],
     trackedAccountRoles: RoleProfile,
-  ): Promise<
-    Map<
-      number,
-      {
-        peelAdcDeathsTracked?: number;
-        peelAdcDeathsUnguarded?: number;
-        midRoamFramesTracked?: number;
-        midRoamFramesAway?: number;
-      }
-    >
-  > {
-    const result = new Map<
-      number,
-      {
-        peelAdcDeathsTracked?: number;
-        peelAdcDeathsUnguarded?: number;
-        midRoamFramesTracked?: number;
-        midRoamFramesAway?: number;
-      }
-    >();
+  ): Promise<TimelineDerivedStats> {
+    const result: TimelineDerivedStats = new Map();
     const participants = matchDto.info.participants;
 
     const trackedPlaysPeelRoleThisGame =
@@ -363,6 +371,7 @@ export class MatchIngestService {
     server: string,
     puuid: string,
     matchDto: RiotMatchDto,
+    { withTimeline }: StoreMatchOptions,
   ) {
     const participants = matchDto.info.participants;
     const trackedParticipant = participants.find(
@@ -393,13 +402,14 @@ export class MatchIngestService {
       matchDto.info.teams.map((team) => [team.teamId, team.objectives]),
     );
 
-    const trackedAccountRoles = await this.getAccountRoleProfile(accountId);
-    const timelineStatsByParticipantId = await this.computeTimelineDerivedStats(
-      server,
-      matchDto,
-      trackedParticipant,
-      trackedAccountRoles,
-    );
+    const timelineStatsByParticipantId: TimelineDerivedStats = withTimeline
+      ? await this.computeTimelineDerivedStats(
+          server,
+          matchDto,
+          trackedParticipant,
+          await this.getAccountRoleProfile(accountId),
+        )
+      : new Map<number, never>();
 
     // skipDuplicates so re-running this for an already-known match only
     // inserts the participant rows that are actually missing (this
