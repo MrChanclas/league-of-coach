@@ -1,0 +1,386 @@
+/* Signed-out landing (components/landing/LandingPage.tsx). */
+.landing {
+  --landing-max: 1680px;
+  --landing-gutter: clamp(20px, 6vw, 112px);
+  min-height: 100vh;
+  background: var(--hf-bg);
+  color: var(--hf-heading);
+  font-family: var(--font-body);
+}
+
+/* A band runs edge to edge, so its background can too, while its content
+   stays within --landing-max. */
+.landing-band {
+  box-sizing: border-box;
+  padding-left: max(var(--landing-gutter), calc((100% - var(--landing-max)) / 2));
+  padding-right: max(var(--landing-gutter), calc((100% - var(--landing-max)) / 2));
+}
+
+.landing-band--tinted {
+  background: rgba(255, 255, 255, 0.018);
+  border-top: 1px solid var(--hf-border);
+  border-bottom: 1px solid var(--hf-border);
+}
+
+.landing-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 24px;
+  padding-bottom: 24px;
+}
+
+.landing-brand {
+  display: flex;
+  text-decoration: none;
+  align-items: center;
+  gap: 10px;
+  font: 700 17px var(--font-display);
+  color: var(--hf-heading-2);
+}
+
+.landing-header-actions,
+.landing-ctas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.landing-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 8px;
+  color: var(--hf-text-soft);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.landing-link:hover {
+  color: var(--hf-gold-light);
+}
+
+.landing-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 20px;
+  text-decoration: none;
+  box-sizing: border-box;
+}
+
+.landing-hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: clamp(32px, 5vw, 80px);
+  padding-top: 56px;
+  padding-bottom: 80px;
+  background: radial-gradient(900px 420px at 85% 35%, rgba(216, 181, 106, 0.08), transparent 70%);
+}
+
+.landing-hero-copy {
+  flex: 999 1 460px;
+}
+
+.landing-eyebrow,
+.landing-card-eyebrow {
+  margin: 0;
+  font: 600 11px/1.4 var(--font-mono);
+  letter-spacing: 0.2em;
+  color: var(--hf-gold-dim);
+}
+
+.landing-hero h1 {
+  margin: 14px 0 16px;
+  font: 700 clamp(36px, 5.2vw, 68px) / 1.05 var(--font-display);
+  text-wrap: balance;
+}
+
+.landing-lead {
+  margin: 0 0 28px;
+  max-width: 52ch;
+  font-size: 18px;
+  line-height: 1.55;
+  color: var(--hf-text-soft);
+}
+
+.landing-preview {
+  flex: 1 1 420px;
+  max-width: 640px;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.landing-preview-lesson,
+.landing-preview-card,
+.landing-feature,
+.landing-steps li {
+  padding: 20px;
+  border-radius: 14px;
+  background: var(--hf-surface);
+  border: 1px solid var(--hf-border);
+}
+
+.landing-preview-lesson {
+  border-color: rgba(216, 181, 106, 0.35);
+}
+
+.landing-preview-title {
+  margin-top: 8px;
+  font: 700 22px var(--font-display);
+}
+
+.landing-preview-big {
+  margin-top: 8px;
+  font: 700 20px var(--font-display);
+  color: var(--hf-gold-strong);
+}
+
+.landing-preview-sub {
+  margin-top: 4px;
+  font-size: 14px;
+  color: var(--hf-muted-1);
+}
+
+.landing-preview-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+}
+
+.landing-preview-pool {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 14px;
+}
+
+.landing-preview-pool li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.landing-good {
+  color: var(--hf-win-green);
+}
+
+.landing-warn {
+  color: var(--hf-gold-strong);
+}
+
+.landing-preview figcaption {
+  font-size: 12px;
+  color: var(--hf-muted-3);
+}
+
+.landing-section {
+  padding-top: 56px;
+  padding-bottom: 56px;
+}
+
+.landing-section h2,
+.landing-cta h2 {
+  margin: 0 0 20px;
+  font: 700 28px/1.2 var(--font-display);
+}
+
+.landing-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+}
+
+.landing-step-number {
+  font: 700 22px var(--font-display);
+  color: var(--hf-gold);
+}
+
+.landing-steps h3,
+.landing-feature h3 {
+  margin: 8px 0 6px;
+  font: 600 18px var(--font-body);
+}
+
+.landing-steps p,
+.landing-feature p,
+.landing-tournaments p,
+.landing-cta p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--hf-muted-1);
+}
+
+.landing-features {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+}
+
+.landing-note {
+  margin: 20px 0 0;
+  max-width: 70ch;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--hf-muted-1);
+}
+
+.landing-tournaments {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: clamp(32px, 5vw, 80px);
+}
+
+.landing-tournaments > div {
+  flex: 999 1 420px;
+}
+
+.landing-tournaments p {
+  max-width: 60ch;
+}
+
+.landing-tournament-preview {
+  flex: 1 1 380px;
+  max-width: 640px;
+  margin: 0;
+  padding: 24px;
+  border-radius: 16px;
+  background: var(--hf-surface);
+  border: 1px solid rgba(216, 181, 106, 0.35);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.landing-tournament-count {
+  margin-top: 12px;
+  font: 700 36px/1 var(--font-display);
+  color: var(--hf-gold);
+}
+
+.landing-tournament-count span {
+  font-size: 18px;
+  color: var(--hf-muted-1);
+}
+
+.landing-progress {
+  height: 8px;
+  margin: 8px 0 6px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.landing-progress div {
+  height: 8px;
+  border-radius: 99px;
+  background: var(--hf-gold);
+}
+
+.landing-tournament-preview figcaption {
+  font-size: 12px;
+  color: var(--hf-muted-3);
+}
+
+.landing-cta-band {
+  padding-top: 24px;
+  padding-bottom: 64px;
+}
+
+.landing-cta {
+  padding: 48px clamp(24px, 4vw, 56px);
+  border-radius: 18px;
+  background: var(--hf-surface);
+  border: 1px solid rgba(216, 181, 106, 0.35);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.landing-cta h2 {
+  margin: 0;
+}
+
+.landing-footer {
+  padding-bottom: 32px;
+}
+
+
+/* Home: the last games, with links out to the full history. */
+.recent-matches {
+  margin-top: 20px;
+}
+
+.recent-matches-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 12px;
+}
+
+.recent-matches-head h2 {
+  margin: 0;
+  font: 700 20px var(--font-display);
+  color: var(--hf-heading);
+}
+
+.recent-matches-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  font-size: 13px;
+  color: var(--hf-muted-1);
+}
+
+.recent-matches-links a,
+.lesson-evidence-row a {
+  color: var(--hf-gold-strong);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.recent-matches-links a:hover,
+.lesson-evidence-row a:hover {
+  color: var(--hf-gold-light);
+  text-decoration: underline;
+}
+
+/* A champion lesson's own games. */
+.lesson-evidence {
+  margin-top: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.lesson-evidence h2 {
+  margin: 0;
+}
+
+.lesson-evidence-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.lesson-evidence-row a {
+  align-self: flex-end;
+  font-size: 13px;
+}

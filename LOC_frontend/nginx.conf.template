@@ -44,6 +44,13 @@ server {
         include /etc/nginx/snippets/security-headers.conf;
     }
 
+    # A tournament's public page, shared on stream: /t/<slug>.
+    location ^~ /t/ {
+        try_files /index.html =404;
+        add_header Cache-Control "no-cache";
+        include /etc/nginx/snippets/security-headers.conf;
+    }
+
     location = /index.html {
         return 301 /;
     }

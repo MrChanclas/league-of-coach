@@ -1,7 +1,11 @@
+import { MatchRow } from '../matches/MatchRow'
 import { useChampionGuide } from '../../hooks/useApiQueries'
+import { leagueOfGraphsMatchUrl } from '../../lib/externalProfiles'
 import { getChampionIconUrl } from '../../lib/riotAssets'
 import { formatPercent } from '../../lib/lessons'
 import type { LessonDetailViewProps } from '../../types/components'
+
+const EVIDENCE_SHOWN = 5
 
 export function LessonDetailView({
   lesson,
@@ -10,6 +14,8 @@ export function LessonDetailView({
   accountId,
   ddragonVersion,
   overallStats,
+  matches,
+  server,
   onBack,
   onPrevious,
   onNext,
@@ -21,6 +27,17 @@ export function LessonDetailView({
 
   const iconUrl =
     isChampionLesson && ddragonVersion ? getChampionIconUrl(lesson.championKey!, ddragonVersion) : null
+
+  // The evidence: this champion's recent games, in the lesson's lane when it has one.
+  const evidence = isChampionLesson
+    ? matches
+        .filter(
+          (entry) =>
+            entry.champion === lesson.championKey &&
+            (!lesson.championRole || entry.teamPosition === lesson.championRole),
+        )
+        .slice(0, EVIDENCE_SHOWN)
+    : []
 
   const belowAverage = (value: number | undefined, average: number | undefined) =>
     value != null && average != null && value < average
@@ -93,6 +110,26 @@ export function LessonDetailView({
           <p>{lesson.body}</p>
         </div>
       </div>
+
+      {isChampionLesson && (
+        <section className="lesson-evidence" aria-labelledby="lesson-evidence-title">
+          <h2 id="lesson-evidence-title" className="guide-tips-title">
+            TUS PARTIDAS RECIENTES CON {lesson.championKey?.toUpperCase()}
+          </h2>
+          {evidence.length === 0 ? (
+            <p className="empty-state">No hay partidas recientes con este campeón en esta línea.</p>
+          ) : (
+            evidence.map((entry) => (
+              <div key={entry.id} className="lesson-evidence-row">
+                <MatchRow entry={entry} ddragonVersion={ddragonVersion} showAgo />
+                <a href={leagueOfGraphsMatchUrl(server, entry.match.matchId)} target="_blank" rel="noopener">
+                  Ver la partida en League of Graphs
+                </a>
+              </div>
+            ))
+          )}
+        </section>
+      )}
 
       {isChampionLesson && (
         <div className="guide-card">

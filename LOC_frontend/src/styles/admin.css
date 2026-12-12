@@ -54,31 +54,6 @@
   color: var(--hf-gold-strong);
 }
 
-.admin-nav,
-.admin-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.admin-nav button,
-.admin-tabs button {
-  padding: 8px 14px;
-  border-radius: 8px;
-  border: 1px solid var(--hf-border);
-  background: transparent;
-  color: var(--hf-muted-2);
-  font: 600 13px var(--font-body);
-  cursor: pointer;
-}
-
-.admin-nav button[aria-current='page'],
-.admin-tabs button[aria-selected='true'] {
-  border-color: var(--hf-gold-dim);
-  background: rgba(216, 181, 106, 0.1);
-  color: var(--hf-gold-strong);
-}
-
 .admin-section {
   display: flex;
   flex-direction: column;

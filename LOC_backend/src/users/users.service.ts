@@ -32,7 +32,7 @@ export class UsersService {
   /**
    * Copies the Discord account linked in Clerk onto the user (or clears it
    * when unlinked). Read from Clerk rather than taken from the client, so a
-   * duo partner can trust the username they're shown.
+   * tournament creator can trust the username they're shown.
    */
   async syncDiscordIdentity(clerkId: string) {
     const clerkUser = await getClerkClient().users.getUser(clerkId);

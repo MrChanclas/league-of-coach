@@ -6,6 +6,7 @@ import * as Sentry from '@sentry/react'
 import './index.css'
 import App from './App.tsx'
 import { LazyAdminApp } from './components/admin/LazyAdminApp'
+import { LazyPublicTournamentPage } from './components/tournaments/LazyPublicTournamentPage'
 import { CLERK_PUBLISHABLE_KEY } from './constants/runtime'
 import { queryClient } from './lib/queryClient'
 import { initSentry } from './lib/sentry'
@@ -21,6 +22,8 @@ window.addEventListener('vite:preloadError', () => window.location.reload())
 
 // The admin panel has its own login and never touches Clerk.
 const isAdminPage = window.location.pathname === '/admin'
+// A tournament's public page: /t/<slug>.
+const tournamentSlug = window.location.pathname.match(/^\/t\/([^/]+)\/?$/)?.[1]
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
@@ -32,7 +35,11 @@ createRoot(document.getElementById('root')!).render(
       ) : (
         <ClerkProvider publishableKey={CLERK_PUBLISHABLE_KEY}>
           <QueryClientProvider client={queryClient}>
-            <App />
+            {tournamentSlug ? (
+              <LazyPublicTournamentPage slug={decodeURIComponent(tournamentSlug)} />
+            ) : (
+              <App />
+            )}
           </QueryClientProvider>
         </ClerkProvider>
       )}

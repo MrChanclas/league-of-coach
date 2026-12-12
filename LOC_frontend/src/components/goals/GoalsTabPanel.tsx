@@ -11,7 +11,7 @@ export function GoalsTabPanel({
   hasPool,
   onOpenGoalModal,
   onDeleteGoal,
-  onGoToMatches,
+  onGoToHome,
   onGoToLearning,
   onGoToPoolChamp,
 }: GoalsTabPanelProps) {
@@ -90,7 +90,7 @@ export function GoalsTabPanel({
             <GoalRow
               key={goal.id}
               goal={goal}
-              onClick={onGoToMatches}
+              onClick={onGoToHome}
               onDelete={(event) => handleDeleteClick(event, goal)}
             />
           ))

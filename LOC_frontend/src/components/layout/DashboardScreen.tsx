@@ -1,7 +1,7 @@
 import { Suspense, lazy, useState } from 'react'
 import { AccountSearchModal } from '../accounts/AccountSearchModal'
 import { AccountTabPanel } from '../accounts/AccountTabPanel'
-import { CuentaTabPanel } from '../auth/CuentaTabPanel'
+import { LandingPage } from '../landing/LandingPage'
 import { DashboardHeader } from './DashboardHeader'
 import { DashboardSidebar } from './DashboardSidebar'
 import { MobileTabBar } from './MobileTabBar'
@@ -11,7 +11,6 @@ import { GoalFormModal } from '../goals/GoalFormModal'
 import { FirstStepsChecklist } from '../onboarding/FirstStepsChecklist'
 import { OnboardingTour } from '../onboarding/OnboardingTour'
 import { LegalFooter } from '../shared/LegalFooter'
-import { useSocialSummary } from '../../hooks/useSocial'
 
 import type {
   GoalPrefill,
@@ -25,13 +24,12 @@ const GoalsTabPanel = lazy(() => import('../goals/GoalsTabPanel').then((module) 
 const LearningTabPanel = lazy(() =>
   import('../learning/LearningTabPanel').then((module) => ({ default: module.LearningTabPanel })),
 )
-const MatchesTabPanel = lazy(() =>
-  import('../matches/MatchesTabPanel').then((module) => ({ default: module.MatchesTabPanel })),
-)
 const PoolChampTabPanel = lazy(() =>
   import('../poolchamp/PoolChampTabPanel').then((module) => ({ default: module.PoolChampTabPanel })),
 )
-const SocialTabPanel = lazy(() => import('../social/SocialTabPanel').then((module) => ({ default: module.SocialTabPanel })))
+const TournamentsTabPanel = lazy(() =>
+  import('../tournaments/TournamentsTabPanel').then((module) => ({ default: module.TournamentsTabPanel })),
+)
 
 export function DashboardScreen({
   isCreatingAccount,
@@ -48,8 +46,6 @@ export function DashboardScreen({
   isLoadingDashboard,
   accountForm,
   matches,
-  hasOlderMatches,
-  historyWindowDays,
   statsSummary,
   homeStatsSummary,
   streak,
@@ -88,10 +84,6 @@ export function DashboardScreen({
   const [goalModalPrefill, setGoalModalPrefill] = useState<GoalPrefill | null | undefined>(undefined)
   const [isOnboardingOpen, setIsOnboardingOpen] = useState(false)
   const [selectedLessonIndex, setSelectedLessonIndex] = useState<number | null>(null)
-  const socialSummaryQuery = useSocialSummary(isSignedIn)
-  // Pending duo requests plus unread chat messages, shown on the Social tab.
-  const socialBadge =
-    (socialSummaryQuery.data?.pendingRequests ?? 0) + (socialSummaryQuery.data?.unreadMessages ?? 0)
 
   // Solo se evalúa una vez que poolView resolvió, para no mostrar un flash de
   // "bloqueado" mientras carga a una cuenta que sí tiene pool armado.
@@ -129,17 +121,14 @@ export function DashboardScreen({
   }
 
   const handleOpenAccountModal = () => {
-    onTabChange('cuentas')
+    onTabChange('inicio')
     setIsAccountModalOpen(true)
   }
 
   const navMeta = {
-    cuentas: userAccounts.length,
-    partidas: statsSummary?.gamesPlayed ?? matches.length,
     aprendizaje: lessons.length,
     'pool-champ': poolView?.entries.length ?? 0,
     objetivos: goalsByAccount.length,
-    social: socialBadge,
   }
 
   // Estado real, no el paso del tour — ver handoff_loc/04-onboarding.md.
@@ -157,7 +146,7 @@ export function DashboardScreen({
   ]
 
   if (!isSignedIn) {
-    return <CuentaTabPanel />
+    return <LandingPage />
   }
 
   return (
@@ -196,18 +185,16 @@ export function DashboardScreen({
 
         <TwitchLiveBanner />
 
-        <StrikeAlert isSignedIn={isSignedIn} onOpenSocial={() => onTabChange('social')} />
+        <StrikeAlert isSignedIn={isSignedIn} onOpenDetail={() => onTabChange('torneos')} />
 
         {status && <p className="dashboard-status">{status}</p>}
         {isLoadingDashboard && <p className="dashboard-status">Cargando dashboard…</p>}
 
         <Suspense fallback={<p className="dashboard-status">Cargando…</p>}>
-        {activeTab === 'cuentas' && (
+        {activeTab === 'inicio' && (
           <AccountTabPanel
             onOpenAccountModal={handleOpenAccountModal}
-            userAccounts={userAccounts}
             activeAccount={activeAccount}
-            currentAccountId={currentAccountId}
             ddragonVersion={ddragonVersion}
             statsSummary={statsSummary}
             homeStatsSummary={homeStatsSummary}
@@ -217,30 +204,18 @@ export function DashboardScreen({
             weeklyActivity={weeklyActivity}
             goalsByAccount={goalsByAccount}
             lessons={lessons}
+            matches={matches}
             timeRange={timeRange}
             checklistCompleted={checklistCompleted}
             championRoster={championRoster}
             hasChampionPool={hasPool}
             poolView={poolView}
             onTimeRangeChange={onTimeRangeChange}
-            onSetCurrentAccountId={onSetCurrentAccountId}
-            onDeleteAccount={onDeleteAccount}
             onGoToGoals={() => onTabChange('objetivos')}
             onGoToLearning={() => onTabChange('aprendizaje')}
             onGoToPoolChamp={() => onTabChange('pool-champ')}
             onOpenGoalModal={() => setGoalModalPrefill(null)}
             onOpenLesson={handleOpenLesson}
-          />
-        )}
-
-        {activeTab === 'partidas' && (
-          <MatchesTabPanel
-            activeAccount={activeAccount}
-            matches={matches}
-            hasOlderMatches={hasOlderMatches}
-            historyWindowDays={historyWindowDays}
-            rankHistory={rankHistory}
-            ddragonVersion={ddragonVersion}
           />
         )}
 
@@ -252,6 +227,7 @@ export function DashboardScreen({
             gamesAnalyzed={statsSummary?.gamesPlayed ?? 0}
             ddragonVersion={ddragonVersion}
             overallStats={statsSummary}
+            matches={matches}
             selectedIndex={selectedLessonIndex}
             onSelectIndex={setSelectedLessonIndex}
             hasPool={hasPool}
@@ -275,13 +251,11 @@ export function DashboardScreen({
             onSavePool={onSavePool}
             onAddOutsider={onAddPoolOutsider}
             onOpenChampionLesson={handleOpenChampionLesson}
-            onGoToAccounts={() => onTabChange('cuentas')}
+            onGoToAccounts={() => onTabChange('inicio')}
           />
         )}
 
-        {activeTab === 'social' && (
-          <SocialTabPanel userAccounts={userAccounts} activeAccount={activeAccount} ddragonVersion={ddragonVersion} />
-        )}
+        {activeTab === 'torneos' && <TournamentsTabPanel userAccounts={userAccounts} />}
 
         {activeTab === 'objetivos' && (
           <GoalsTabPanel
@@ -290,7 +264,7 @@ export function DashboardScreen({
             hasPool={hasPool}
             onOpenGoalModal={() => setGoalModalPrefill(null)}
             onDeleteGoal={onDeleteGoal}
-            onGoToMatches={() => onTabChange('partidas')}
+            onGoToHome={() => onTabChange('inicio')}
             onGoToLearning={() => onTabChange('aprendizaje')}
             onGoToPoolChamp={() => onTabChange('pool-champ')}
           />
@@ -325,7 +299,7 @@ export function DashboardScreen({
         <OnboardingTour
           onClose={handleCloseOnboarding}
           onLoadMatches={() => {
-            onTabChange('cuentas')
+            onTabChange('inicio')
             onSyncMatches()
           }}
         />

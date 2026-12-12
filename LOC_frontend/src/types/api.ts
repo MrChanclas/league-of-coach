@@ -21,10 +21,6 @@ export type ResolveAccountResponse = {
   message?: string
 }
 
-export type PlatformStatsResponse = {
-  totalAccountsAnalyzed: number
-}
-
 export type TwitchLiveStatus =
   | { live: false; channelUrl: string }
   | {

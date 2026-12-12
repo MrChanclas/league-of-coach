@@ -1,10 +1,9 @@
 import { useAuth } from '@clerk/clerk-react'
 import { useQuery } from '@tanstack/react-query'
 import { apiFetch } from '../lib/api'
-import { QUEUE_IDS, TWITCH_LIVE_POLL_MS, queryKeys } from '../constants'
-import type { MatchPageResponse, PlatformStatsResponse, TwitchLiveStatus } from '../types/api'
+import { TWITCH_LIVE_POLL_MS, queryKeys } from '../constants'
+import type { MatchPageResponse, TwitchLiveStatus } from '../types/api'
 import type {
-  AccountCard,
   AccountStatsSummary,
   ActivityDay,
   AuthUser,
@@ -15,7 +14,6 @@ import type {
   LessonCard,
   PoolRecommendation,
   PoolView,
-  QueueStats,
   RankSnapshotEntry,
   RosterChampion,
   StreakInfo,
@@ -55,14 +53,6 @@ export function useDashboard(userId: string | undefined) {
       return apiFetch<DashboardPayload>(`/users/${userId}/dashboard`, { token })
     },
     enabled: Boolean(userId),
-  })
-}
-
-export function usePlatformStats() {
-  return useQuery({
-    queryKey: queryKeys.platformStats(),
-    queryFn: () => apiFetch<PlatformStatsResponse>('/stats/platform'),
-    staleTime: 5 * 60_000,
   })
 }
 
@@ -238,35 +228,3 @@ export function useAccountPoolRecommendation(accountId: string | undefined, isNe
   })
 }
 
-/**
- * One combined query for every account's solo/flex summary — mirrors the
- * original single Promise.all-over-all-accounts effect in AccountsGrid.
- * (Hooks can't be called in a per-account loop, so this stays one query
- * rather than one-per-account.)
- */
-export function useAccountsQueueStats(accounts: AccountCard[]) {
-  const { getToken } = useAuth()
-  const accountIds = accounts.map((account) => account.id)
-
-  return useQuery({
-    queryKey: queryKeys.accountsQueueStats(accountIds),
-    queryFn: async () => {
-      const token = await getToken()
-      const entries = await Promise.all(
-        accounts.map(async (account) => {
-          const [solo, flex] = await Promise.all([
-            apiFetch<AccountStatsSummary>(`/stats/account/${account.id}/by-queue/${QUEUE_IDS.SOLO}`, {
-              token,
-            }).catch(() => null),
-            apiFetch<AccountStatsSummary>(`/stats/account/${account.id}/by-queue/${QUEUE_IDS.FLEX}`, {
-              token,
-            }).catch(() => null),
-          ])
-          return [account.id, { solo, flex }] as const
-        }),
-      )
-      return Object.fromEntries(entries) as Record<string, QueueStats>
-    },
-    enabled: accounts.length > 0,
-  })
-}

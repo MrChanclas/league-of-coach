@@ -26,17 +26,6 @@ import type {
   TabKey,
   TimeRange,
 } from './dashboard'
-import type {
-  DuoAccountCard,
-  DuoCandidate,
-  DuoDetail,
-  DuoGoalInput,
-  DuoListItem,
-  DuoProfile,
-  DuoProfileInput,
-  DuoRequestsResponse,
-  RankGoalProgress,
-} from './social'
 
 export type BottomSheetProps = {
   isOpen: boolean
@@ -99,7 +88,7 @@ export type DashboardSidebarProps = {
   onSetCurrentAccountId: (id: string) => void
   onOpenAccountModal: () => void
   onReplayOnboarding: () => void
-  navMeta: Record<TabKey, number>
+  navMeta: Partial<Record<TabKey, number>>
   lockedTabs: TabKey[]
 }
 
@@ -142,8 +131,6 @@ export type DashboardScreenProps = {
   isLoadingDashboard: boolean
   accountForm: AccountForm
   matches: MatchParticipantEntry[]
-  hasOlderMatches: boolean
-  historyWindowDays: number | null
   statsSummary: AccountStatsSummary | null
   // The home's summary for the selected period (see timeRange).
   homeStatsSummary: AccountStatsSummary | null
@@ -209,6 +196,9 @@ export type LessonDetailViewProps = {
   accountId: string
   ddragonVersion: string | null
   overallStats: AccountStatsSummary | null
+  // The account's recent games: a champion lesson lists the ones on that champion.
+  matches: MatchParticipantEntry[]
+  server: string
   onBack: () => void
   onPrevious: () => void
   onNext: () => void
@@ -234,7 +224,7 @@ export type GoalsTabPanelProps = {
   hasPool: boolean
   onOpenGoalModal: () => void
   onDeleteGoal: (goalId: string) => void
-  onGoToMatches: () => void
+  onGoToHome: () => void
   onGoToLearning: () => void
   onGoToPoolChamp: () => void
 }
@@ -251,6 +241,7 @@ export type LearningTabPanelProps = {
   gamesAnalyzed: number
   ddragonVersion: string | null
   overallStats: AccountStatsSummary | null
+  matches: MatchParticipantEntry[]
   selectedIndex: number | null
   onSelectIndex: (index: number | null) => void
   hasPool: boolean
@@ -295,17 +286,6 @@ export type PoolChampMiniCardProps = {
   ddragonVersion: string | null
   onGoToPoolChamp: () => void
 }
-
-export type MatchesTabPanelProps = {
-  activeAccount?: AccountCard
-  matches: MatchParticipantEntry[]
-  hasOlderMatches: boolean
-  historyWindowDays: number | null
-  rankHistory: RankSnapshotEntry[]
-  ddragonVersion: string | null
-}
-
-export type QueueFilter = 'all' | 420 | 440
 
 export type PoolChampPromoCardProps = {
   roster: RosterChampion[]
@@ -383,19 +363,9 @@ export type AccountSearchModalProps = {
   onCreateAccount: (event: React.SubmitEvent<HTMLFormElement>) => void
 }
 
-export type AccountsGridProps = {
-  userAccounts: AccountCard[]
-  currentAccountId: string
-  ddragonVersion: string | null
-  onSetCurrentAccountId: (id: string) => void
-  onDeleteAccount: (accountId: string) => void
-}
-
 export type AccountTabPanelProps = {
   onOpenAccountModal: () => void
-  userAccounts: AccountCard[]
   activeAccount?: AccountCard
-  currentAccountId: string
   ddragonVersion: string | null
   statsSummary: AccountStatsSummary | null
   homeStatsSummary: AccountStatsSummary | null
@@ -405,14 +375,13 @@ export type AccountTabPanelProps = {
   weeklyActivity: ActivityDay[]
   goalsByAccount: GoalItem[]
   lessons: LessonCard[]
+  matches: MatchParticipantEntry[]
   timeRange: TimeRange
   checklistCompleted: boolean[]
   championRoster: RosterChampion[]
   hasChampionPool: boolean
   poolView: PoolView | undefined
   onTimeRangeChange: (range: TimeRange) => void
-  onSetCurrentAccountId: (id: string) => void
-  onDeleteAccount: (accountId: string) => void
   onGoToGoals: () => void
   onGoToLearning: () => void
   onGoToPoolChamp: () => void
@@ -448,78 +417,8 @@ export type LocMarkProps = {
   className?: string
 }
 
-// ─── Social ───────────────────────────────────────────────────────────────
-
-export type SocialTabPanelProps = {
-  userAccounts: AccountCard[]
-  activeAccount?: AccountCard
-  ddragonVersion: string | null
-}
-
-export type DuoAccountChipProps = {
-  account: DuoAccountCard
-  ddragonVersion: string | null
-}
+// ─── Torneos ──────────────────────────────────────────────────────────────
 
 export type DiscordLinkCardProps = {
   discordUsername: string | null
-}
-
-export type DuoProfileFormProps = {
-  profile: DuoProfile | null
-  userAccounts: AccountCard[]
-  defaultAccountId: string | undefined
-  isSaving: boolean
-  onSave: (input: DuoProfileInput) => void
-}
-
-export type RolePickerProps = {
-  label: string
-  selected: string[]
-  onToggle: (role: string) => void
-}
-
-export type DuoCandidateListProps = {
-  candidates: DuoCandidate[]
-  ddragonVersion: string | null
-  isLoading: boolean
-  sendingTo: string | null
-  onSendRequest: (toUserId: string, message: string) => void
-}
-
-export type DuoRequestListProps = {
-  requests: DuoRequestsResponse
-  ddragonVersion: string | null
-  onRespond: (requestId: string, action: 'accept' | 'decline' | 'cancel') => void
-}
-
-export type DuoListProps = {
-  duos: DuoListItem[]
-  ddragonVersion: string | null
-  onOpen: (duoId: string) => void
-}
-
-export type DuoDetailViewProps = {
-  duoId: string
-  ddragonVersion: string | null
-  onBack: () => void
-  onStatus: (message: string) => void
-}
-
-export type DuoGoalCardProps = {
-  detail: DuoDetail
-  isSaving: boolean
-  onSave: (input: DuoGoalInput) => void
-  onRemove: () => void
-}
-
-export type DuoGoalProgressLineProps = {
-  label: string
-  progress: RankGoalProgress
-}
-
-export type DuoChatProps = {
-  duoId: string
-  isEnded: boolean
-  partnerName: string
 }

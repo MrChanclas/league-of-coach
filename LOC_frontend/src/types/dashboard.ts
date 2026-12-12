@@ -1,4 +1,4 @@
-export type TabKey = 'cuentas' | 'aprendizaje' | 'objetivos' | 'partidas' | 'pool-champ' | 'social'
+export type TabKey = 'inicio' | 'aprendizaje' | 'pool-champ' | 'objetivos' | 'torneos'
 
 export type AuthUser = {
   id: string

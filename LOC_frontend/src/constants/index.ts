@@ -11,8 +11,7 @@ import type {
   TabKey,
 } from '../types/dashboard'
 import type { CoachStep } from '../types/onboarding'
-import type { AvailabilitySlot, DuoQueue } from '../types/social'
-import type { MobileNavigationItem, NavigationItem, QueueFilter } from '../types/components'
+import type { MobileNavigationItem, NavigationItem } from '../types/components'
 
 export { queryKeys } from './queryKeys'
 
@@ -38,10 +37,6 @@ export const RANK_TIERS = [
 export const HOME_RECENT_DAYS = 7
 export const WEEKDAY_LABELS = ['D', 'L', 'M', 'X', 'J', 'V', 'S']
 export const BAR_SCALE_PX = 26
-export const APP_VERSION = __APP_VERSION__
-// Below this, the count on the landing works against us instead of for us.
-export const MIN_ACCOUNTS_TO_SHOW = 100
-
 export const RIOT_LEGAL_NOTICE =
   "League of Coach isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc."
 
@@ -51,11 +46,6 @@ export const SOCIAL_LINKS: { label: string; href?: string }[] = [
   { label: 'X', href: 'https://x.com/Moonlight_chala' },
   { label: 'Instagram', href: 'https://www.instagram.com/deus_ex_chala/' },
   { label: 'Discord: captainchala' },
-]
-
-export const STATIC_PROOF = [
-  { big: '1', label: 'TEMPORADA COMPLETA ANALIZADA' },
-  { big: '0$', label: 'DURANTE LA BETA' },
 ]
 
 export const APEX_TIERS = new Set<string>(['MASTER', 'GRANDMASTER', 'CHALLENGER'])
@@ -76,8 +66,8 @@ export const TYPE_TABS: { key: GoalType; label: string }[] = [
   { key: 'campeon', label: 'Campeón' },
 ]
 
-export const TAB_KEYS: TabKey[] = ['cuentas', 'aprendizaje', 'objetivos', 'partidas', 'pool-champ', 'social']
-export const DEFAULT_TAB: TabKey = 'cuentas'
+export const TAB_KEYS: TabKey[] = ['inicio', 'aprendizaje', 'pool-champ', 'objetivos', 'torneos']
+export const DEFAULT_TAB: TabKey = 'inicio'
 
 export const BLANK_ACCOUNT_FORM: AccountForm = {
   summoner: '',
@@ -93,21 +83,19 @@ export const MAX_SYNC_ROUNDS = 60
 export const STATUS_MESSAGE_TIMEOUT_MS = 5000
 
 export const NAV_ITEMS: NavigationItem[] = [
-  { key: 'cuentas', label: 'Cuentas' },
-  { key: 'partidas', label: 'Partidas', tour: 'nav-partidas' },
+  { key: 'inicio', label: 'Inicio' },
   { key: 'aprendizaje', label: 'Aprendizaje', tour: 'nav-aprendizaje' },
   { key: 'pool-champ', label: 'Pool Champ', tour: 'nav-pool-champ' },
   { key: 'objetivos', label: 'Objetivos', tour: 'nav-objetivos' },
-  { key: 'social', label: 'Social' },
+  { key: 'torneos', label: 'Torneos' },
 ]
 
 export const MOBILE_TAB_ITEMS: MobileNavigationItem[] = [
-  { key: 'cuentas', label: 'Cuentas' },
-  { key: 'partidas', label: 'Partidas', tour: 'nav-partidas' },
+  { key: 'inicio', label: 'Inicio' },
   { key: 'aprendizaje', label: 'Aprendizaje', tour: 'nav-aprendizaje' },
   { key: 'pool-champ', label: 'Pool', tour: 'nav-pool-champ' },
   { key: 'objetivos', label: 'Objetivos', tour: 'nav-objetivos' },
-  { key: 'social', label: 'Social' },
+  { key: 'torneos', label: 'Torneos' },
 ]
 
 export const ROLE_LABELS: Record<string, string> = {
@@ -243,16 +231,33 @@ export const MATCH_QUEUE_LABELS: Record<number, string> = {
   450: 'ARAM',
 }
 
-export const MATCH_QUEUE_FILTERS: { key: QueueFilter; label: string }[] = [
-  { key: 'all', label: 'Solo/dúo + Flexible' },
-  { key: QUEUE_IDS.SOLO, label: 'Clasif. solo/dúo' },
-  { key: QUEUE_IDS.FLEX, label: 'Flexible' },
+// ─── Landing ─────────────────────────────────────────────────────────────
+
+export const LANDING_STEPS = [
+  { title: 'Vincula tu Riot ID', body: 'Tu principal, tu smurf y tu flex en un solo panel.' },
+  {
+    title: 'Analizamos tu temporada',
+    body: 'Leemos tus partidas clasificatorias y las comparamos con jugadores de tu elo.',
+  },
+  {
+    title: 'Te decimos qué arreglar primero',
+    body: 'Correcciones concretas y priorizadas, no cien estadísticas sueltas.',
+  },
 ]
 
-export const CLAIMS = [
-  'Correcciones concretas y priorizadas, no cien estadísticas sueltas.',
-  'Objetivos con progreso medible hasta el final del split.',
-  'Múltiples cuentas en un solo panel: smurf, flex y principal.',
+export const LANDING_FEATURES = [
+  {
+    title: 'Aprendizaje',
+    body: 'Lecciones a partir de tus propios errores, con las partidas donde pasaron y qué hacer la próxima vez.',
+  },
+  {
+    title: 'Pool Champ',
+    body: 'Tu pool por línea y cuáles campeones te están costando partidas, con tus números, no los del servidor.',
+  },
+  {
+    title: 'Objetivos',
+    body: 'Metas de rango, rol o campeón, con lo que te falta y el ritmo para llegar antes del fin del split.',
+  },
 ]
 
 // Copy and anchors for the onboarding tour (see handoff_loc/04-onboarding.md).
@@ -283,16 +288,8 @@ export const COACH_STEPS: CoachStep[] = [
     placement: 'bottom-start',
   },
   {
-    anchorSelector: '[data-tour="nav-partidas"]',
-    tag: 'PASO 4 · REVISAR TU HISTORIAL',
-    title: 'Mira qué jugaste antes de sacar conclusiones',
-    body: 'Antes de armar tu pool o mirar lecciones, repasa qué campeones jugaste, en qué líneas y qué partidas ganaste o perdiste. Es la base de todo lo que viene después.',
-    note: null,
-    placement: 'right-start',
-  },
-  {
     anchorSelector: '[data-tour="nav-pool-champ"]',
-    tag: 'PASO 5 · POOL CHAMP',
+    tag: 'PASO 4 · POOL CHAMP',
     title: 'Declara qué campeones juegas de verdad',
     body: 'Arma tu pool por posición —entre cinco y diez campeones por rol— o toma la sugerencia del coach. Con eso dejamos de promediar todos tus campeones y afinamos las lecciones sobre los que realmente juegas.',
     note: 'Puedes dejar roles sin tocar: se completan más adelante, cuando quieras.',
@@ -300,7 +297,7 @@ export const COACH_STEPS: CoachStep[] = [
   },
   {
     anchorSelector: '[data-tour="nav-aprendizaje"]',
-    tag: 'PASO 6 · APRENDIZAJE',
+    tag: 'PASO 5 · APRENDIZAJE',
     title: 'Tres cosas para arreglar, no cien datos',
     body: 'Se desbloquea en cuanto tienes un pool armado. Leemos tus últimas partidas y las convertimos en lecciones concretas — y cuando detectamos un error, puedes convertirlo directamente en un objetivo para seguirlo.',
     note: 'Las lecciones se recalculan con cada carga. Si arreglas algo, deja de aparecer.',
@@ -308,7 +305,7 @@ export const COACH_STEPS: CoachStep[] = [
   },
   {
     anchorSelector: '[data-tour="nav-objetivos"]',
-    tag: 'PASO 7 · OBJETIVOS',
+    tag: 'PASO 6 · OBJETIVOS',
     title: 'Cuánto falta y a qué ritmo',
     body: 'Se desbloquea junto con Aprendizaje, en cuanto tienes un pool armado. Fija una meta y el panel te dice la brecha que queda y qué tienes que hacer para cerrarla: «cuatro victorias seguidas», «ocho LP por día». Sin porcentajes que no significan nada.',
     note: 'Si el ritmo necesario supera lo que veníamos viendo en tus partidas, el objetivo se marca ATRASADO solo.',
@@ -343,33 +340,33 @@ export const TWITCH_STREAMER_NAME = 'Captain Chala'
 // closed for that stream and comes back on the next one.
 export const TWITCH_DISMISSED_STREAM_KEY = 'loc:twitch-dismissed-stream'
 
-// ─── Social (duo finder, duos and chat) ─────────────────────────────────
+// ─── Torneos ─────────────────────────────────────────────────────────────
 
-// Polling instead of a socket: the backend runs on several Cloud Run
-// instances, so a push from one wouldn't reach clients on another. The open
-// chat polls fast; badges and lists can lag a little.
-export const CHAT_POLL_MS = 3_000
-export const DUO_LIST_POLL_MS = 15_000
-export const SOCIAL_SUMMARY_POLL_MS = 30_000
+// Same limits the backend validates (tournaments.constants.ts).
+export const TOURNAMENT_SERVERS = ['LAS', 'LAN'] as const
+export const TOURNAMENT_TEAM_SIZES = [8, 16] as const
+export const TOURNAMENT_SERIES = [1, 3, 5] as const
+export const TOURNAMENT_ENTRY_LABELS = { open: 'Abierto', invite: 'Por invitación' } as const
+export const TEAM_MIN_PLAYERS = 5
+export const TEAM_MAX_PLAYERS = 6
+// The caps a creator can pick; null is "sin tope".
+export const TOURNAMENT_RANK_CAPS: (string | null)[] = ['SILVER', 'GOLD', 'PLATINUM', 'EMERALD', 'DIAMOND', null]
 
-// Same limits the backend validates (social.schemas.ts).
-export const DUO_NOTE_MAX = 200
-export const DUO_REQUEST_MESSAGE_MAX = 300
-export const DUO_MESSAGE_MAX = 1000
-export const DUO_REPORT_REASON_MAX = 500
+export const TEAM_STATUS_LABELS = {
+  pending: 'En revisión',
+  approved: 'Aprobado',
+  rejected: 'Rechazado',
+} as const
 
-export const DUO_QUEUE_LABELS: Record<DuoQueue, string> = {
-  solo: 'Solo/Dúo',
-  flex: 'Flexible',
-}
+export const TOURNAMENT_STATUS_LABELS = {
+  open: 'Inscripciones abiertas',
+  in_progress: 'En juego',
+  finished: 'Terminado',
+} as const
 
-export const AVAILABILITY_SLOTS: AvailabilitySlot[] = ['manana', 'tarde', 'noche', 'madrugada']
-export const AVAILABILITY_LABELS: Record<AvailabilitySlot, string> = {
-  manana: 'Mañana',
-  tarde: 'Tarde',
-  noche: 'Noche',
-  madrugada: 'Madrugada',
-}
+export const VERDICT_LABELS = {
+  ok: '✓ Cumple',
+  review: '● Revisar',
+  fail: '✕ No cumple',
+} as const
 
-// Duo goals stop at Master: from Grandmaster on, Riot doesn't allow duo.
-export const DUO_GOAL_TIERS = RANK_TIERS.slice(0, RANK_TIERS.indexOf('MASTER') + 1)
