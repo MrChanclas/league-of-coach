@@ -45,6 +45,14 @@ export const MIN_ACCOUNTS_TO_SHOW = 100
 export const RIOT_LEGAL_NOTICE =
   "League of Coach isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc."
 
+// Social links in the footer. The row is hidden while this list is empty.
+// An entry without href shows as plain text (a Discord username has no URL).
+export const SOCIAL_LINKS: { label: string; href?: string }[] = [
+  { label: 'X', href: 'https://x.com/Moonlight_chala' },
+  { label: 'Instagram', href: 'https://www.instagram.com/deus_ex_chala/' },
+  { label: 'Discord: captainchala' },
+]
+
 export const STATIC_PROOF = [
   { big: '1', label: 'TEMPORADA COMPLETA ANALIZADA' },
   { big: '0$', label: 'DURANTE LA BETA' },
