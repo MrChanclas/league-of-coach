@@ -260,3 +260,8 @@
   font: 400 13px var(--font-body);
   color: var(--hf-muted-2);
 }
+
+.admin-danger {
+  color: #f0a8a2;
+  border-color: rgba(240, 168, 162, 0.45);
+}

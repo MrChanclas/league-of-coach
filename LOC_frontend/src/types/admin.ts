@@ -1,3 +1,5 @@
+import type { AccountPurpose } from './dashboard'
+
 export type StrikeSeverity = 'leve' | 'moderado' | 'grave'
 
 export type AdminAccountSummary = {
@@ -29,12 +31,19 @@ export type AdminUser = AdminStanding & {
   id: string
   name: string
   email: string
+  role: AdminUserRole
+  // Null until they answer "¿Para qué vienes?".
+  accountPurpose: AccountPurpose | null
   discordUsername: string | null
   createdAt: string
   // Set when the admin approves them to open tournaments.
   creatorApprovedAt: string | null
   accounts: AdminAccountSummary[]
 }
+
+export type AdminUserRole = 'user' | 'admin'
+
+export type AdminUserUpdate = Partial<{ name: string; role: AdminUserRole; accountPurpose: AccountPurpose }>
 
 export type AdminStrike = {
   id: string
