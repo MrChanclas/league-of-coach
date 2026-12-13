@@ -1,8 +1,10 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   Param,
+  Patch,
   Post,
   Query,
   ServiceUnavailableException,
@@ -25,10 +27,13 @@ import {
   GiveStrikeSchema,
   ListUsersQuerySchema,
   SetCreatorSchema,
+  UpdateUserSchema,
   type AdminLoginInput,
   type GiveStrikeInput,
+  type UpdateUserInput,
 } from './admin.schemas';
 import { AdminService } from './admin.service';
+import { UsersService } from '../users/users.service';
 
 // The admin is not a Clerk user, so these routes skip the global Clerk guard.
 @Public()
@@ -69,7 +74,11 @@ export class AdminAuthController {
 @UseGuards(AdminSessionGuard)
 @Controller('admin')
 export class AdminController {
-  constructor(private readonly admin: AdminService) {}
+  constructor(
+    private readonly admin: AdminService,
+    private readonly users: UsersService,
+    private readonly discord: DiscordService,
+  ) {}
 
   @Get('overview')
   overview() {
@@ -105,6 +114,23 @@ export class AdminController {
     body: z.infer<typeof SetCreatorSchema>,
   ) {
     return this.admin.setCreator(id, body.approved);
+  }
+
+  @Patch('users/:id')
+  updateUser(
+    @Param('id') id: string,
+    @Body(new ZodValidationPipe(UpdateUserSchema)) body: UpdateUserInput,
+  ) {
+    return this.admin.updateUser(id, body);
+  }
+
+  // Everything goes with them: accounts, teams, tournaments and their Clerk login.
+  @Delete('users/:id')
+  async deleteUser(@Param('id') id: string) {
+    const name = await this.admin.userName(id);
+    await this.users.remove(id);
+    this.discord.notifySession(`🗑️ El admin borró al usuario **${name}**.`);
+    return { ok: true };
   }
 
   @Post('strikes/:id/revoke')

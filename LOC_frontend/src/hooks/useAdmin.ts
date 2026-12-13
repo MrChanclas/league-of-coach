@@ -1,7 +1,14 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { adminFetch } from '../lib/adminApi'
 import { apiFetch } from '../lib/api'
-import type { AdminLoginResponse, AdminOverview, AdminStrike, AdminUser, StrikeSeverity } from '../types/admin'
+import type {
+  AdminLoginResponse,
+  AdminOverview,
+  AdminStrike,
+  AdminUser,
+  AdminUserUpdate,
+  StrikeSeverity,
+} from '../types/admin'
 
 // Everything admin shares the 'admin' prefix, so one invalidation refreshes
 // the whole panel after a decision.
@@ -52,6 +59,23 @@ export function useSetCreatorMutation() {
   return useMutation({
     mutationFn: ({ userId, approved }: { userId: string; approved: boolean }) =>
       adminFetch(`/users/${userId}/creator`, { method: 'POST', body: { approved } }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: adminKeys.all() }),
+  })
+}
+
+export function useUpdateUserMutation() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ userId, changes }: { userId: string; changes: AdminUserUpdate }) =>
+      adminFetch(`/users/${userId}`, { method: 'PATCH', body: changes }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: adminKeys.all() }),
+  })
+}
+
+export function useDeleteUserMutation() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (userId: string) => adminFetch(`/users/${userId}`, { method: 'DELETE' }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: adminKeys.all() }),
   })
 }

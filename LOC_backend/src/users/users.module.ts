@@ -9,5 +9,7 @@ import { UsersController } from './users.controller';
   imports: [AuthModule, GoalsModule],
   controllers: [UsersController],
   providers: [UsersService, AccountPurposeService],
+  // The admin panel deletes users the same way they delete themselves.
+  exports: [UsersService],
 })
 export class UsersModule {}

@@ -3,11 +3,14 @@ import type { SubmitEvent } from 'react'
 import {
   useAdminUserStrikes,
   useAdminUsers,
+  useDeleteUserMutation,
   useGiveStrikeMutation,
   useRevokeStrikeMutation,
   useSetCreatorMutation,
+  useUpdateUserMutation,
 } from '../../hooks/useAdmin'
-import type { AdminStrike, AdminUser, StrikeSeverity } from '../../types/admin'
+import type { AdminStrike, AdminUser, AdminUserRole, StrikeSeverity } from '../../types/admin'
+import type { AccountPurpose } from '../../types/dashboard'
 import { BAN_POINTS, SEVERITY_LABELS, SEVERITY_POINTS, formatAccount, formatDate } from './adminFormat'
 
 export function AdminUsers() {
@@ -46,9 +49,13 @@ export function AdminUsers() {
   )
 }
 
+const PURPOSE_LABELS: Record<AccountPurpose, string> = { analysis: 'Análisis', tournament: 'Solo torneos' }
+
 function UserCard({ user }: { user: AdminUser }) {
   const [isOpen, setIsOpen] = useState(false)
+  const [isEditing, setIsEditing] = useState(false)
   const setCreator = useSetCreatorMutation()
+  const deleteUser = useDeleteUserMutation()
   const isCreator = Boolean(user.creatorApprovedAt)
 
   const handleToggleCreator = () => {
@@ -58,12 +65,21 @@ function UserCard({ user }: { user: AdminUser }) {
     if (window.confirm(question)) setCreator.mutate({ userId: user.id, approved: !isCreator })
   }
 
+  const handleDelete = () => {
+    const question = `¿Borrar a ${user.name} (${user.email})? Se borran sus cuentas vinculadas, objetivos, pools, equipos, torneos y su login. No se puede deshacer.`
+    if (window.confirm(question)) deleteUser.mutate(user.id)
+  }
+
   return (
     <article className="admin-card">
       <header className="admin-card-head">
         <strong>{user.name}</strong>
         {user.banned && <span className="admin-badge admin-badge--sanctioned">Fuera de torneos</span>}
         {isCreator && <span className="admin-badge">Creador</span>}
+        {user.role === 'admin' && <span className="admin-badge">Admin</span>}
+        <span className="admin-badge">
+          {user.accountPurpose ? PURPOSE_LABELS[user.accountPurpose] : 'Sin elegir propósito'}
+        </span>
       </header>
       <p className="admin-muted">
         {user.email}
@@ -89,8 +105,16 @@ function UserCard({ user }: { user: AdminUser }) {
         <button type="button" className="secondary-btn" onClick={() => setIsOpen((open) => !open)}>
           {isOpen ? 'Ocultar strikes' : 'Strikes'}
         </button>
+        <button type="button" className="secondary-btn" onClick={() => setIsEditing((editing) => !editing)}>
+          {isEditing ? 'Cerrar edición' : 'Editar'}
+        </button>
+        <button type="button" className="secondary-btn admin-danger" disabled={deleteUser.isPending} onClick={handleDelete}>
+          Borrar
+        </button>
       </div>
       {setCreator.error && <p className="admin-error">{setCreator.error.message}</p>}
+      {deleteUser.error && <p className="admin-error">{deleteUser.error.message}</p>}
+      {isEditing && <EditUserForm user={user} onDone={() => setIsEditing(false)} />}
       {isOpen && (
         <>
           <GiveStrikeForm user={user} />
@@ -98,6 +122,56 @@ function UserCard({ user }: { user: AdminUser }) {
         </>
       )}
     </article>
+  )
+}
+
+function EditUserForm({ user, onDone }: { user: AdminUser; onDone: () => void }) {
+  const updateUser = useUpdateUserMutation()
+  const [name, setName] = useState(user.name)
+  const [role, setRole] = useState<AdminUserRole>(user.role)
+  const [purpose, setPurpose] = useState<AccountPurpose | ''>(user.accountPurpose ?? '')
+
+  const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    const changes = {
+      ...(name.trim() !== user.name && { name: name.trim() }),
+      ...(role !== user.role && { role }),
+      ...(purpose && purpose !== user.accountPurpose && { accountPurpose: purpose }),
+    }
+    if (Object.keys(changes).length === 0) return onDone()
+    if (changes.role === 'admin' && !window.confirm(`¿Darle rol de admin a ${user.name}? Podrá usar las rutas de administración de la app.`))
+      return
+    updateUser.mutate({ userId: user.id, changes }, { onSuccess: onDone })
+  }
+
+  return (
+    <form className="admin-search" onSubmit={handleSubmit}>
+      <input
+        value={name}
+        onChange={(event) => setName(event.target.value)}
+        aria-label="Nombre"
+        minLength={2}
+        maxLength={60}
+        required
+      />
+      <select value={role} onChange={(event) => setRole(event.target.value as AdminUserRole)} aria-label="Rol">
+        <option value="user">Usuario</option>
+        <option value="admin">Admin</option>
+      </select>
+      <select
+        value={purpose}
+        onChange={(event) => setPurpose(event.target.value as AccountPurpose)}
+        aria-label="Propósito de la cuenta"
+      >
+        {!user.accountPurpose && <option value="">Sin elegir</option>}
+        <option value="analysis">{PURPOSE_LABELS.analysis}</option>
+        <option value="tournament">{PURPOSE_LABELS.tournament}</option>
+      </select>
+      <button type="submit" className="secondary-btn" disabled={updateUser.isPending}>
+        Guardar
+      </button>
+      {updateUser.error && <p className="admin-error">{updateUser.error.message}</p>}
+    </form>
   )
 }
 

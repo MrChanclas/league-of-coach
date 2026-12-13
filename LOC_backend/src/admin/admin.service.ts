@@ -8,7 +8,7 @@ import {
   activeStrikeFilter,
   computeStanding,
 } from '../moderation/moderation.service';
-import type { GiveStrikeInput } from './admin.schemas';
+import type { GiveStrikeInput, UpdateUserInput } from './admin.schemas';
 
 // The panel lists at most this many rows per view; enough for this
 // community's size, and search narrows users down past it.
@@ -83,6 +83,8 @@ export class AdminService {
         id: true,
         name: true,
         email: true,
+        role: true,
+        accountPurpose: true,
         discordUsername: true,
         createdAt: true,
         creatorApprovedAt: true,
@@ -148,6 +150,15 @@ export class AdminService {
     return { creatorApprovedAt };
   }
 
+  async updateUser(userId: string, input: UpdateUserInput) {
+    await this.assertUserExists(userId);
+    return this.prisma.user.update({
+      where: { id: userId },
+      data: input,
+      select: { id: true, name: true, role: true, accountPurpose: true },
+    });
+  }
+
   async revokeStrike(strikeId: string) {
     const { count } = await this.prisma.strike.updateMany({
       where: { id: strikeId, revokedAt: null },
@@ -159,11 +170,16 @@ export class AdminService {
     return { ok: true };
   }
 
-  private async assertUserExists(userId: string) {
+  async userName(userId: string) {
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
-      select: { id: true },
+      select: { name: true },
     });
     if (!user) throw new NotFoundException('Este usuario no existe.');
+    return user.name;
+  }
+
+  private async assertUserExists(userId: string) {
+    await this.userName(userId);
   }
 }
