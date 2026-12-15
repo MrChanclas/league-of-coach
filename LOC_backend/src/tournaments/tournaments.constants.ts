@@ -12,6 +12,9 @@ export const ENTRY_MODES = ['open', 'invite'] as const;
 export const SERIES_OPTIONS = [1, 3, 5] as const;
 
 // Five starters plus one optional substitute.
+// Riot's Tournaments API policy: at least 20 players (4 teams of 5).
+export const MIN_BRACKET_TEAMS = 4;
+
 export const TEAM_MIN_PLAYERS = 5;
 export const TEAM_MAX_PLAYERS = 6;
 

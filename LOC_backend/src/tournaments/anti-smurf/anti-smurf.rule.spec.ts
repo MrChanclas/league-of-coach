@@ -38,15 +38,14 @@ describe('AntiSmurfRule', () => {
   it('gives a low level alone only a mild notice', () => {
     expect(evaluate({ summonerLevel: 38 })).toEqual({
       verdict: 'notice',
-      reason: 'Aviso leve: nivel 38 (riesgo 1/6)',
+      reason: 'Dato a considerar: nivel 38 (puntaje 1/6)',
     });
   });
 
   it('warns on a high winrate', () => {
     expect(evaluate({ soloWins: 32, soloLosses: 13 })).toEqual({
       verdict: 'review',
-      reason:
-        'Advertencia de smurf: 71% de winrate en 45 partidas (riesgo 3/6)',
+      reason: 'Revisión sugerida: 71% de winrate en 45 partidas (puntaje 3/6)',
     });
   });
 
@@ -65,7 +64,7 @@ describe('AntiSmurfRule', () => {
     ).toEqual({
       verdict: 'suspect',
       reason:
-        'Posible smurf: nivel 41, volvió tras 3 meses o más sin Solo/Duo, 75% de winrate en 40 partidas (riesgo 6/6). Investiga la cuenta antes de aprobar',
+        'Revisión recomendada: nivel 41, volvió tras 3 meses o más sin Solo/Duo, 75% de winrate en 40 partidas (puntaje 6/6). Revisa la cuenta antes de aprobar',
     });
   });
 

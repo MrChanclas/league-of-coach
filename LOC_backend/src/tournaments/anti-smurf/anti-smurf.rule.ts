@@ -78,17 +78,17 @@ export class AntiSmurfRule implements EligibilityRule {
 
     const score = found.reduce((total, signal) => total + signal.weight, 0);
     const maxScore = this.signals.reduce((total, s) => total + s.weight, 0);
-    const detail = `${found.map((signal) => signal.reason).join(', ')} (riesgo ${score}/${maxScore})`;
+    const detail = `${found.map((signal) => signal.reason).join(', ')} (puntaje ${score}/${maxScore})`;
 
     if (found.length === this.signals.length) {
       return {
         verdict: 'suspect',
-        reason: `Posible smurf: ${detail}. Investiga la cuenta antes de aprobar`,
+        reason: `Revisión recomendada: ${detail}. Revisa la cuenta antes de aprobar`,
       };
     }
     if (score >= SMURF_WARNING_SCORE) {
-      return { verdict: 'review', reason: `Advertencia de smurf: ${detail}` };
+      return { verdict: 'review', reason: `Revisión sugerida: ${detail}` };
     }
-    return { verdict: 'notice', reason: `Aviso leve: ${detail}` };
+    return { verdict: 'notice', reason: `Dato a considerar: ${detail}` };
   }
 }

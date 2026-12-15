@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { BracketView } from './BracketView'
 import {
+  MIN_BRACKET_TEAMS,
   ROLE_LABELS,
   TEAM_MAX_PLAYERS,
   TEAM_MIN_PLAYERS,
@@ -414,13 +415,13 @@ export function TournamentManageView({ tournamentId, onBack }: { tournamentId: s
           <div className="tournament-card tournament-bracket-cta">
             <p>
               Cuando cierres las inscripciones, genera el bracket: entran los equipos aprobados, en orden al azar. Los que
-              sigan en revisión quedan fuera.
+              sigan en revisión quedan fuera. Hacen falta al menos {MIN_BRACKET_TEAMS} equipos aprobados.
             </p>
             <div className="tournament-actions">
               <button
                 type="button"
                 className="primary-btn"
-                disabled={approved < 2 || generateBracket.isPending}
+                disabled={approved < MIN_BRACKET_TEAMS || generateBracket.isPending}
                 onClick={() => {
                   if (window.confirm(`¿Generar el bracket con ${approved} equipos? Después ya no se aceptan equipos.`)) {
                     generateBracket.mutate(tournament.id)

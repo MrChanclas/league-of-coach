@@ -8,6 +8,7 @@ import {
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { buildBracket, nextSlot, seriesWinner } from './bracket';
+import { MIN_BRACKET_TEAMS } from './tournaments.constants';
 import type { RecordResultInput } from './tournaments.schemas';
 import { TournamentsService } from './tournaments.service';
 
@@ -41,8 +42,10 @@ export class BracketService {
       where: { tournamentId, status: 'approved' },
       select: { id: true },
     });
-    if (teams.length < 2) {
-      throw new ConflictException('Hacen falta al menos 2 equipos aprobados.');
+    if (teams.length < MIN_BRACKET_TEAMS) {
+      throw new ConflictException(
+        `Hacen falta al menos ${MIN_BRACKET_TEAMS} equipos aprobados.`,
+      );
     }
 
     const matches = buildBracket(shuffle(teams.map((team) => team.id)));
