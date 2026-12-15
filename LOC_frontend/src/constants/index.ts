@@ -343,6 +343,9 @@ export const TWITCH_DISMISSED_STREAM_KEY = 'loc:twitch-dismissed-stream'
 // ─── Torneos ─────────────────────────────────────────────────────────────
 
 // Same limits the backend validates (tournaments.constants.ts).
+// Riot's Tournaments API policy: at least 20 players. Mirrors the backend.
+export const MIN_BRACKET_TEAMS = 4
+
 export const TOURNAMENT_SERVERS = ['LAS', 'LAN'] as const
 export const TOURNAMENT_TEAM_SIZES = [8, 16] as const
 export const TOURNAMENT_SERIES = [1, 3, 5] as const
@@ -366,9 +369,9 @@ export const TOURNAMENT_STATUS_LABELS = {
 
 export const VERDICT_LABELS = {
   ok: '✓ Cumple',
-  notice: '● Aviso leve',
+  notice: '● Dato a considerar',
   review: '● Revisar',
-  suspect: '▲ Posible smurf',
+  suspect: '▲ Revisión recomendada',
   fail: '✕ No cumple',
 } as const
 
